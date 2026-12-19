@@ -147,19 +147,35 @@ async function run() {
     ));
     assert.equal(trackedEngagement, true, 'Expected capture-phase tracker to record os-window-engagement events');
 
-    // 5. Mobile navigation drawer works on small viewports
+    // 5. Mobile navigation drawer works on small viewports and is inert while closed
     await page.setViewportSize({ width: 375, height: 812 });
+    const mobileDrawer = page.locator('#mobile-drawer');
+    assert.equal(
+      await mobileDrawer.evaluate((el) => el.inert),
+      true,
+      'Closed mobile drawer should be inert',
+    );
     await page.locator('#nav-drawer-toggle').click();
     assert.equal(
-      await page.locator('#mobile-drawer').evaluate((el) => el.classList.contains('is-open')),
+      await mobileDrawer.evaluate((el) => el.classList.contains('is-open')),
       true,
       'Mobile drawer should open when toggle is clicked',
     );
+    assert.equal(
+      await mobileDrawer.evaluate((el) => el.inert),
+      false,
+      'Open mobile drawer should not be inert',
+    );
     await page.locator('#mobile-drawer a[href="#demo"]').click();
     assert.equal(
-      await page.locator('#mobile-drawer').evaluate((el) => el.classList.contains('is-open')),
+      await mobileDrawer.evaluate((el) => el.classList.contains('is-open')),
       false,
       'Mobile drawer should close after clicking a link',
+    );
+    assert.equal(
+      await mobileDrawer.evaluate((el) => el.inert),
+      true,
+      'Mobile drawer should become inert again after closing',
     );
 
     // 6. Reload with consent cookie -> banner stays hidden and gtag initializes immediately
@@ -168,7 +184,71 @@ async function run() {
     const gtagAfterReload = await page.evaluate(() => typeof window.gtag);
     assert.equal(gtagAfterReload, 'function', 'window.gtag should initialize automatically with existing consent cookie');
 
-    // 7. Zero console or page errors
+    // 7. Mobile viewport (390x844): no horizontal overflow & compact cookie banner height
+    const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      const mobilePage = await mobileContext.newPage();
+      mobilePage.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          consoleErrors.push(msg.text());
+        }
+      });
+      mobilePage.on('pageerror', (err) => {
+        pageErrors.push(err.message);
+      });
+      await mobilePage.route('https://www.googletagmanager.com/**', (route) => {
+        route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: '/* stubbed gtag.js */',
+        });
+      });
+      await mobilePage.route('https://img.shields.io/**', (route) => {
+        route.fulfill({
+          status: 200,
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><rect width="80" height="20" fill="#4c1"/></svg>',
+        });
+      });
+
+      await mobilePage.goto(baseUrl, { waitUntil: 'networkidle' });
+
+      const mobileAlert = mobilePage.locator('#cookie-banner-alert');
+      await mobileAlert.waitFor({ state: 'visible' });
+      const mobileAlertBox = await mobileAlert.boundingBox();
+      assert.ok(
+        mobileAlertBox && mobileAlertBox.height > 80 && mobileAlertBox.height < 280,
+        `Expected compact mobile cookie banner height (<280px), got ${mobileAlertBox?.height}px`,
+      );
+
+      await mobilePage.locator('#cookie-banner-agree').click();
+      await mobilePage.locator('#cookie-banner-overlay').waitFor({ state: 'hidden' });
+
+      const overflowIdle = await mobilePage.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      assert.ok(
+        overflowIdle.scrollWidth <= overflowIdle.innerWidth,
+        `Expected no horizontal overflow on 390x844 (scrollWidth=${overflowIdle.scrollWidth}, innerWidth=${overflowIdle.innerWidth})`,
+      );
+
+      // Focusing the rightmost info tooltip should also stay within viewport bounds
+      const lastTooltip = mobilePage.locator('.info-tooltip').last();
+      await lastTooltip.focus();
+      const overflowTooltip = await mobilePage.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      assert.ok(
+        overflowTooltip.scrollWidth <= overflowTooltip.innerWidth,
+        `Expected no horizontal overflow with active tooltip on 390x844 (scrollWidth=${overflowTooltip.scrollWidth}, innerWidth=${overflowTooltip.innerWidth})`,
+      );
+    } finally {
+      await mobileContext.close();
+    }
+
+    // 8. Zero console or page errors
     assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('; ')}`);
 

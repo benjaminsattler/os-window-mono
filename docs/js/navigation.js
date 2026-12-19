@@ -49,9 +49,12 @@ export function initNavigation() {
   const setDrawerOpen = (open) => {
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', String(!open));
+    drawer.inert = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
     backdrop.hidden = !open;
   };
+
+  drawer.inert = !drawer.classList.contains('is-open');
 
   toggleBtn.addEventListener('click', (event) => {
     event.stopPropagation();
