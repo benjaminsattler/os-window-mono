@@ -1,19 +1,16 @@
 name: dispatch-trigger
 on:
   workflow_dispatch:
-    branches:
-      - master    
 
-jobs: 
+jobs:
   os-window:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window.yml@master
+    uses: ./.github/workflows/os-window.yml
 
   os-window-vue:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-vue.yml@master
-  
+    uses: ./.github/workflows/os-window-vue.yml
+
   os-window-reactjs:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-reactjs.yml@master
-    
+    uses: ./.github/workflows/os-window-reactjs.yml
+
   os-window-pages:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-pages.yml@master
-    
+    uses: ./.github/workflows/os-window-pages.yml

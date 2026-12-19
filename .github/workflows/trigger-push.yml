@@ -6,53 +6,53 @@ on:
 
 jobs:
   trigger-packages:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     outputs:
       os-window: ${{ steps.trigger.outputs.os-window }}
       os-window-vue: ${{ steps.trigger.outputs.os-window-vue }}
       os-window-reactjs: ${{ steps.trigger.outputs.os-window-reactjs }}
       os-window-pages: ${{ steps.trigger.outputs.os-window-pages }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Derive appropriate SHAs for base and head for affected workspaces
-        uses: nrwl/nx-set-shas@v2
+        uses: nrwl/nx-set-shas@v4
         with:
           main-branch-name: master
-      - name: Install node
-        uses: actions/setup-node@v1
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '14'
-      - name: Install yarn cache
-        uses: c-hive/gha-yarn-cache@v2
+          node-version: '24'
+          cache: 'pnpm'
       - name: Install monorepo
-        run: yarn
+        run: pnpm install --frozen-lockfile
       - name: Trigger affected workflows
         id: trigger
-        run: |    
-          for AFFECTED_WORKSPACE in $(yarn workspaces list --since=${{ env.NX_BASE }} --json); do
-              WORKSPACE_NAME=$(echo ${AFFECTED_WORKSPACE} | jq -r '.name')
-              echo "triggering ${WORKSPACE_NAME}"
-              echo "::set-output name=${WORKSPACE_NAME}::true"
+        run: |
+          for WORKSPACE_NAME in $(pnpm m list --filter "...[${{ env.NX_BASE }}]" --depth -1 --json | jq -r '.[].name'); do
+            echo "triggering ${WORKSPACE_NAME}"
+            echo "${WORKSPACE_NAME}=true" >> "$GITHUB_OUTPUT"
           done
-          exit 0
+
   os-window:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window.yml@master
+    uses: ./.github/workflows/os-window.yml
     needs: trigger-packages
     if: ${{ needs.trigger-packages.result == 'success' && needs.trigger-packages.outputs.os-window == 'true' }}
 
   os-window-vue:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-vue.yml@master
+    uses: ./.github/workflows/os-window-vue.yml
     needs: trigger-packages
     if: ${{ needs.trigger-packages.result == 'success' && needs.trigger-packages.outputs.os-window-vue == 'true' }}
-  
+
   os-window-reactjs:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-reactjs.yml@master
+    uses: ./.github/workflows/os-window-reactjs.yml
     needs: trigger-packages
     if: ${{ needs.trigger-packages.result == 'success' && needs.trigger-packages.outputs.os-window-reactjs == 'true' }}
-  
+
   os-window-pages:
-    uses: benjaminsattler/os-window-mono/.github/workflows/os-window-pages.yml@master
+    uses: ./.github/workflows/os-window-pages.yml
     needs: trigger-packages
     if: ${{ needs.trigger-packages.result == 'success' && needs.trigger-packages.outputs.os-window-pages == 'true' }}

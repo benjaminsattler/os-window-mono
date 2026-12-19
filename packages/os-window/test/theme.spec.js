@@ -1,5 +1,3 @@
-/* eslint-disable camelcase */
-
 function getStyles(win, selector, pseudoelement) {
   return window.getComputedStyle(
     win.toDomElement().__shadow.querySelector(selector),

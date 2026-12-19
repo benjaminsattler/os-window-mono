@@ -16,31 +16,30 @@ This document aims to give an overview over the tooling that'll be used during t
 In this monorepo we're following the so-called trunk-based development, which means that all commits will happen directly onto trunk (here: `master`) in order to end up with CI as much as possible. Please structure your change in a way so that you're able to atomically commit and release it, and please don't use any long living feature-branch. For more information about our workflow please have a look at this: https://trunkbaseddevelopment.com
 ## Task Runner
 
-This monorepo utilizes yarn v2 enabled workspaces. Find more information about yarn v2 at https://yarnpkg.com.
+This monorepo utilizes pnpm workspaces. Find more information about pnpm at https://pnpm.io.
 
 ### From inside a package
 In order to execute a task inside a `package.json` file inside any packages you can simply `cd` into it and run it as usual:
 
 ```bash
 > cd packages/os-window
-# Use yarn directly
-> yarn dev
+# Use pnpm directly
+> pnpm dev
 ```
 
 ### From inside the root package
-Sometimes it's annoying to have to switch directories, especially when working on multiple packages at the same time. Because of this it is also possible to execute yarn yasks from the root directory directly:
+Sometimes it's annoying to have to switch directories, especially when working on multiple packages at the same time. Because of this it is also possible to execute pnpm tasks from the root directory directly:
 
 ```bash
-> cd packages/os-window
-# Use yarn directly
-> yarn workspace os-window dev
+# Use pnpm directly from the repository root
+> pnpm --filter os-window dev
 ```
 
-If you want to execute a task on all packages you can to this like this:
+If you want to execute a task on all packages you can do this like this:
 
 ```bash
-# Use yarn directly
-> yarn workspaces foreach --parallel --interlaced --verbose run lint-all
+# Use pnpm directly
+> pnpm -r --if-present --parallel run lint-all
 ```
 
 You can find some examples in the root `package.json` scripts section.

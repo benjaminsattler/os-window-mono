@@ -10,7 +10,6 @@
     <div id="mocha"></div>
 
     <script src="/hoist/node_modules/mocha/mocha.js"></script>
-    <script src="/hoist/node_modules/chai/chai.js"></script>
     <script src="/hoist/node_modules/quixote/dist/quixote.js"></script>
 
     <script class="mocha-init">
@@ -20,6 +19,13 @@
         reporter: 'spec',
       });
     </script>
+
+    <script type="module">
+      import * as chai from '/hoist/node_modules/chai/index.js';
+
+      window.chai = chai;
+    </script>
+
     <!-- Start SUT -->
     <script type="module" src="../main.js"></script>
     <!-- End SUT -->

@@ -1,4 +1,4 @@
-import OsWindow, * as OsWindowExports from '../main';
+import OsWindow, * as OsWindowExports from '../main.js';
 
 describe('exports', () => {
   describe('main module', () => {

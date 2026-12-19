@@ -1,5 +1,3 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable import/extensions */
 import OsThemes from './os-theme.js';
 import WindowStates from './window-state.js';
 import Themes from './theme.js';

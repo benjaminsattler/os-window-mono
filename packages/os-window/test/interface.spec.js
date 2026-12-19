@@ -1,4 +1,4 @@
-import OsWindow from '../main';
+import OsWindow from '../main.js';
 
 describe('interface', () => {
   it('is defined as custom element', () => {

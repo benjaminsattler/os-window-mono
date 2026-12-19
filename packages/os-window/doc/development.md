@@ -10,13 +10,13 @@ In order to start developing os-window, first checkout the repository:
 Next make sure to install the development dependencies:
 ```shell
 > cd os-window-mono
-> yarn
+> pnpm install
 ```
 
-For the next step please make sure to have a working installation of **Python 2.x**. Start the preconfigured python web server to load the development debug HTML page:
+Start the preconfigured development web server to load the development debug HTML page:
 
 ```shell
-> yarn workspace os-window dev
+> pnpm --filter os-window dev
 ```
 
 Now you can point your web browser at `http://localhost:8000/html/debug.html` and see the os-window custom element in action. It'll not automatically reload, make sure to refresh the page once you saved your changes.
@@ -25,7 +25,7 @@ Now you can point your web browser at `http://localhost:8000/html/debug.html` an
 In order to run the tests during development, simply type the following command in your console:
 
 ```shell
-> yarn workspace os-window test
+> pnpm --filter os-window test
 ```
 
 ## Running EsLint
@@ -33,7 +33,7 @@ In order to run the tests during development, simply type the following command 
 In order to run EsLint on the source and test files, simply type the following command in your console:
 
 ```shell
-> yarn workspace os-window lint-all
+> pnpm --filter os-window lint-all
 ```
 
 The linter will also automatically be run in a git hook pre-commit.
@@ -78,10 +78,8 @@ In order to test your new custom element, go ahead and load the HTML page in a w
 
 If you are developing in the os-window repository, then you can simply type the following command in your console in order to start the preconfigured development web server:
 
-> **Python 2.x** needs to be available during development because it's being used to start a simple web server used during development and for running the tests.
-
 ```shell
-> yarn workspace os-window dev
+> pnpm --filter os-window dev
 ```
 
 ## More Information

@@ -1,4 +1,4 @@
 {
-  "*.js": "yarn run lint-files",
-  "*.ts": "yarn run lint-files"
+  "*.js": "pnpm run lint-files",
+  "*.ts": "pnpm run lint-files"
 }

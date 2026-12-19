@@ -1,0 +1,8 @@
+packages:
+  - 'packages/*'
+allowBuilds:
+  '@apollo/protobufjs': false
+  core-js-pure: false
+  ejs: false
+  yorkie: false
+

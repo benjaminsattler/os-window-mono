@@ -21,16 +21,23 @@ const server = http.createServer(app).listen(port);
   const context = await browser.newContext();
   const page = await context.newPage();
   page.on('console', async (msg) => {
-    const args = await Promise.all(msg.args().map((arg) => arg.jsonValue()));
-    // eslint-disable-next-line no-console
-    console.log(...args);
+    try {
+      const args = await Promise.all(msg.args().map((arg) => arg.jsonValue()));
+      console.log(...args);
+    } catch {
+      console.log(msg.text());
+    }
+  });
+  page.on('pageerror', (err) => {
+    console.error(err);
   });
 
-  new Promise((resolve) => {
+  const failures = await new Promise((resolve) => {
     page.exposeFunction('mochaFinished', async (arg) => {
       await browser.close();
       server.close();
       resolve(arg);
     }).then(() => page.goto(`http://localhost:${port}/test/`));
-  }).then((failures) => process.exit(failures ? 1 : 0));
+  });
+  process.exit(failures ? 1 : 0);
 })();

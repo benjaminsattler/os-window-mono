@@ -8,20 +8,21 @@
     "email": "bsattler.inbox@gmail.com"
   },
   "license": "MIT",
-  "devDependencies": {
-    "dotenv": "^10.0.0",
-    "husky": "^7.0.0",
-    "typescript": "4.2.4"
+  "engines": {
+    "node": ">= 22.0.0"
   },
-  "workspaces": [
-    "packages/*"
-  ],
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "husky": "^9.1.7",
+    "semver": "^7.8.6",
+    "typescript": "^5.9.3"
+  },
   "scripts": {
-    "prepare": "husky install",
-    "precommit": "yarn workspaces foreach --parallel --interlaced --since=HEAD --verbose run precommit",
-    "test": "yarn workspaces foreach --parallel --topological-dev --interlaced --verbose run test",
-    "lint-all": "yarn workspaces foreach --parallel --interlaced --verbose run lint-all",
+    "prepare": "husky",
+    "precommit": "pnpm --filter '[HEAD]' --if-present --parallel run precommit",
+    "test": "pnpm -r --if-present --stream run test",
+    "lint-all": "pnpm -r --if-present --parallel run lint-all",
     "release": "./scripts/release.js"
   },
-  "packageManager": "yarn@3.1.0"
+  "packageManager": "pnpm@12.28.0"
 }

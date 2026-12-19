@@ -19,7 +19,7 @@ const path = require('path');
 const semver = require('semver');
 const { version: current } = require(`${ROOTDIR}/package.json`);
  
-const PKG_EXEC = `yarn --cwd ${ROOTDIR}`;
+const PKG_EXEC = `pnpm --dir ${ROOTDIR}`;
 const GIT_EXEC = `git -C ${ROOTDIR} --no-pager`;
 const GIT_TAG_MESSAGE = version => `Version ${version}`;
 const GIT_RELEASE_COMMIT_MESSAGE = version => `Release version ${version}`;
@@ -74,21 +74,25 @@ function print({emoji = null, txt}) {
 
 async function lint() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} lint-all`);
+    const child = child_process.exec(`${PKG_EXEC} run lint-all`);
     child.stdout.pipe(LOGFILE, {end: false});
     child.stderr.pipe(LOGFILE, {end: false});
     child.on('error', reject);
-    child.on('exit', resolve);
+    child.on('exit', (code) => {
+      return code === 0 ? resolve(code) : reject(new Error('Linter failed'));
+    });
   });
 }
 
 async function test() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} test`);
+    const child = child_process.exec(`${PKG_EXEC} run test`);
     child.stdout.pipe(LOGFILE, {end: false});
     child.stderr.pipe(LOGFILE, {end: false});
     child.on('error', reject);
-    child.on('exit', resolve);
+    child.on('exit', (code) => {
+      return code === 0 ? resolve(code) : reject(new Error('Tests failed'));
+    });
   });
 }
 
@@ -205,14 +209,14 @@ async function githubCreateRelease(nextRelease) {
     LOGFILE.write('Please visit the following URL yourself in order to continue:\n');
     LOGFILE.write(`> ${url.toString()}\n`);
     LOGFILE.write('\n');
-    throw(new Error(`Unable to push git tag ${tag}`));
+    throw(new Error(`Unable to open GitHub release page for tag ${nextRelease}`));
   });
   return child;
 }
 
 async function verifyNpmLogin() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} npm whoami --publish`);
+    const child = child_process.exec(`${PKG_EXEC} whoami`);
     child.stderr.pipe(LOGFILE, {end: false});
     child.stdout.pipe(LOGFILE, {end: false});
     child.on('error', reject);
@@ -222,7 +226,7 @@ async function verifyNpmLogin() {
 
 async function npmLogin() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} npm login --publish`);
+    const child = child_process.exec(`${PKG_EXEC} login`);
     child.stderr.pipe(LOGFILE, {end: false});
     child.stderr.pipe(process.stdout, {end: false});
     child.stdout.pipe(LOGFILE, {end: false});
@@ -242,7 +246,9 @@ async function npmLogin() {
 
 async function bumpPackageVersions(tag) {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} workspaces foreach version ${tag}`);
+    const child = child_process.exec(
+      `npm --prefix ${ROOTDIR} version ${tag} --no-git-tag-version --allow-same-version && ${PKG_EXEC} -r exec npm version ${tag} --no-git-tag-version --allow-same-version`,
+    );
     child.stderr.pipe(LOGFILE, {end: false});
     child.stdout.pipe(LOGFILE, {end: false});
     child.on('error', reject);
@@ -254,7 +260,7 @@ async function bumpPackageVersions(tag) {
 
 async function commitBumpedPackageVersions() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${GIT_EXEC} add package.json packages/*/package.json yarn.lock .yarn/versions/* && ${GIT_EXEC} commit --amend --no-edit --no-verify`);
+    const child = child_process.exec(`${GIT_EXEC} add package.json packages/*/package.json pnpm-lock.yaml && ${GIT_EXEC} commit --amend --no-edit --no-verify`);
     child.stderr.pipe(LOGFILE, {end: false});
     child.stdout.pipe(LOGFILE, {end: false});
     child.on('error', reject);
@@ -266,7 +272,7 @@ async function commitBumpedPackageVersions() {
 
 async function npmPublish() {
   return new Promise((resolve, reject) => {
-    const child = child_process.exec(`${PKG_EXEC} workspaces foreach --no-private npm publish --tag latest`);
+    const child = child_process.exec(`${PKG_EXEC} -r publish --tag latest --no-git-checks`);
     child.stderr.pipe(LOGFILE, {end: false});
     child.stderr.pipe(process.stderr, {end: false});
     child.stdout.pipe(LOGFILE, {end: false});
