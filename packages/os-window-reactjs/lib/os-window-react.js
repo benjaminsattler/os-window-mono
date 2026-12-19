@@ -1,121 +1,93 @@
-export default function f(React, PropTypes) {
-  let osWindowInstance = null;
+const EVENT_MAP = [
+  ['hoverChange', 'onHoverChange'],
+  ['interactiveChange', 'onInteractiveChange'],
+  ['osThemeChange', 'onOsThemeChange'],
+  ['themeChange', 'onThemeChange'],
+  ['windowStateChange', 'onWindowStateChange'],
+  ['windowTitleChange', 'onWindowTitleChange'],
+];
 
-  class OsWindowReact extends React.Component {
-    constructor(props) {
-      super(props);
-      this.supportedProps = [
-        'hover',
-        'interactive',
-        'osTheme',
-        'theme',
-        'windowState',
-        'windowTitle',
-      ];
+const noop = () => {};
 
-      const genHandler = function genHandler(eventName) {
-        return function inlineEventHandler(e) {
-          const { [eventName]: handlerFn } = this.props;
-          return handlerFn(e);
+export default function createOsWindowReact(React) {
+  const useIsomorphicLayoutEffect = typeof window !== 'undefined'
+    ? React.useLayoutEffect
+    : React.useEffect;
+
+  function OsWindowReact({
+    hover = false,
+    interactive = false,
+    osTheme = 'mac',
+    theme = 'light',
+    windowState = 'maximized',
+    windowTitle = '',
+    onHoverChange = noop,
+    onInteractiveChange = noop,
+    onOsThemeChange = noop,
+    onThemeChange = noop,
+    onWindowStateChange = noop,
+    onWindowTitleChange = noop,
+    children,
+  } = {}) {
+    const osWindowRef = React.useRef(null);
+    const handlersRef = React.useRef({
+      onHoverChange,
+      onInteractiveChange,
+      onOsThemeChange,
+      onThemeChange,
+      onWindowStateChange,
+      onWindowTitleChange,
+    });
+
+    handlersRef.current = {
+      onHoverChange,
+      onInteractiveChange,
+      onOsThemeChange,
+      onThemeChange,
+      onWindowStateChange,
+      onWindowTitleChange,
+    };
+
+    useIsomorphicLayoutEffect(() => {
+      const element = osWindowRef.current;
+      if (!element) {
+        return undefined;
+      }
+
+      const listeners = EVENT_MAP.map(([eventName, propName]) => {
+        const listener = (event) => {
+          const handler = handlersRef.current[propName];
+          if (typeof handler === 'function') {
+            handler(event);
+          }
         };
-      };
-      this.eventHandlers = {
-        hoverChange: genHandler('onHoverChange').bind(this),
-        interactiveChange: genHandler('onInteractiveChange').bind(this),
-        osThemeChange: genHandler('onOsThemeChange').bind(this),
-        themeChange: genHandler('onThemeChange').bind(this),
-        windowStateChange: genHandler('onWindowStateChange').bind(this),
-        windowTitleChange: genHandler('onWindowTitleChange').bind(this),
-      };
-    }
-
-    componentDidMount() {
-      this.registerEventListeners();
-    }
-
-    componentDidUpdate(prevProps) {
-      this.supportedProps.forEach((prop) => {
-        const { [prop]: prevProp } = prevProps;
-        const { [prop]: curProp } = this.props;
-        if (prevProp !== curProp) {
-          osWindowInstance[prop] = curProp;
-        }
+        element.addEventListener(eventName, listener);
+        return [eventName, listener];
       });
-    }
 
-    componentWillUnmount() {
-      this.deregisterEventListeners();
-    }
-
-    registerEventListeners() {
-      Object.entries(this.eventHandlers).forEach(
-        ([e, h]) => osWindowInstance.addEventListener(e, h),
-      );
-    }
-
-    deregisterEventListeners() {
-      Object.entries(this.eventHandlers).forEach(
-        ([e, h]) => osWindowInstance.removeEventListener(e, h),
-      );
-    }
-
-    render() {
-      const toPascalCase = (input) => input.replaceAll(
-        new RegExp('([A-Z])', 'g'),
-        (match, p1) => `-${p1.toLowerCase()}`,
-      );
-      const props = {
-        ...Object.fromEntries(
-          this.supportedProps.map(
-            (prop) => {
-              const { [prop]: propValue = null } = this.props;
-              return [toPascalCase(prop), propValue || null];
-            },
-          ),
-        ),
-        ref: (elem) => { osWindowInstance = elem; },
+      return () => {
+        listeners.forEach(([eventName, listener]) => {
+          element.removeEventListener(eventName, listener);
+        });
       };
+    }, []);
 
-      const { children } = this.props;
-      return React.createElement(
-        'os-window',
-        props,
-        children,
-      );
-    }
+    return React.createElement(
+      'os-window',
+      {
+        hover: hover ? 'hover' : null,
+        interactive: interactive ? 'interactive' : null,
+        'os-theme': osTheme ?? 'mac',
+        theme: theme ?? 'light',
+        'window-state': windowState ?? 'maximized',
+        'window-title': windowTitle ?? '',
+        ref: osWindowRef,
+      },
+      children,
+    );
   }
 
-  const noop = function noop() {};
-  OsWindowReact.defaultProps = {
-    hover: false,
-    interactive: false,
-    osTheme: 'mac',
-    theme: 'light',
-    windowState: 'maximized',
-    windowTitle: '',
-    onHoverChange: noop,
-    onInteractiveChange: noop,
-    onOsThemeChange: noop,
-    onThemeChange: noop,
-    onWindowStateChange: noop,
-    onWindowTitleChange: noop,
-    children: undefined,
-  };
+  OsWindowReact.displayName = 'OsWindowReact';
 
-  OsWindowReact.propTypes = {
-    hover: PropTypes.bool,
-    interactive: PropTypes.bool,
-    osTheme: PropTypes.string,
-    theme: PropTypes.string,
-    windowState: PropTypes.string,
-    windowTitle: PropTypes.string,
-    onHoverChange: PropTypes.func,
-    onInteractiveChange: PropTypes.func,
-    onOsThemeChange: PropTypes.func,
-    onThemeChange: PropTypes.func,
-    onWindowStateChange: PropTypes.func,
-    onWindowTitleChange: PropTypes.func,
-    children: PropTypes.node,
-  };
   return OsWindowReact;
 }

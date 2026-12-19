@@ -2,20 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Vue Tests</title>
+    <title>React Tests</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/hoist/node_modules/mocha/mocha.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "/vendor/react.js",
+          "react-dom": "/vendor/react-dom.js",
+          "react-dom/client": "/vendor/react-dom-client.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="mocha"></div>
 
     <script src="/hoist/node_modules/mocha/mocha.js"></script>
-    <script src="/hoist/node_modules/chai/chai.js"></script>
-    <script src="/hoist/node_modules/react/umd/react.development.js"></script>
-    <script src="/hoist/node_modules/prop-types/prop-types.js"></script>
-    <script src="/hoist/node_modules/react-dom/umd/react-dom.development.js"></script>
-    <script src="/hoist/node_modules/react-dom/umd/react-dom-test-utils.development.js"></script>
-    <script type="module" src="/hoist/node_modules/os-window/main.js"></script>
 
     <script class="mocha-init">
       mocha.setup({
@@ -24,20 +27,29 @@
         reporter: 'spec',
       });
     </script>
+
+    <script type="module">
+      import * as chai from '/hoist/node_modules/chai/index.js';
+
+      window.chai = chai;
+    </script>
+
+    <script type="module" src="/hoist/node_modules/os-window/main.js"></script>
+
     <!-- Start SUT -->
     <script type="module" src="../browser.js"></script>
     <!-- End SUT -->
 
     <!-- START Test files -->
-    <script type="module" src="prop.spec.js"></script>
-    <script type="module" src="event.spec.js"></script>
-    <script type="module" src="initialization.spec.js"></script>
+    <script type="module" src="./prop.spec.js"></script>
+    <script type="module" src="./event.spec.js"></script>
+    <script type="module" src="./initialization.spec.js"></script>
     <!-- END Test files -->
 
     <script type="module" class="mocha-exec">
       mocha.run((failures) => {
         if ('mochaFinished' in window) {
-          mochaFinished(failures);
+          window.mochaFinished(failures);
         }
       });
     </script>

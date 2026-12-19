@@ -1,31 +1,38 @@
-const { OsWindowReact, React } = window;
-const { render, unmountComponentAtNode } = window.ReactDOM;
+import React from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import OsWindowReact from '../main.js';
 
 describe('events', () => {
   let container;
+  let root;
+
+  const renderElement = (element) => {
+    flushSync(() => {
+      root.render(element);
+    });
+  };
 
   beforeEach(() => {
-    // setup a DOM element as a render target
     container = document.createElement('div');
     document.body.appendChild(container);
+    root = createRoot(container);
   });
 
   afterEach(() => {
-    unmountComponentAtNode(container);
+    flushSync(() => {
+      root.unmount();
+    });
     container.remove();
     container = null;
+    root = null;
   });
 
   describe('hover-change', () => {
     it('fires when os-window hover changes', () => new Promise((resolve) => {
-      const props = {
+      renderElement(React.createElement(OsWindowReact, {
         onHoverChange: () => resolve(),
-      };
-      const sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
       osWindowInstance.hover = true;
     }));
@@ -35,18 +42,11 @@ describe('events', () => {
         hover: false,
         onHoverChange: () => resolve(),
       };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-
-      props.hover = true;
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      renderElement(React.createElement(OsWindowReact, props));
+      renderElement(React.createElement(OsWindowReact, {
+        ...props,
+        hover: true,
+      }));
     }));
 
     it('has correct event details', async () => {
@@ -55,18 +55,11 @@ describe('events', () => {
           hover: false,
           onHoverChange: (e) => resolve(e),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.hover = true;
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          hover: true,
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);
@@ -80,14 +73,9 @@ describe('events', () => {
 
   describe('interactive-change', () => {
     it('fires when os-window interactive changes', () => new Promise((resolve) => {
-      const props = {
+      renderElement(React.createElement(OsWindowReact, {
         onInteractiveChange: () => resolve(),
-      };
-      const sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
       osWindowInstance.interactive = true;
     }));
@@ -97,18 +85,11 @@ describe('events', () => {
         interactive: false,
         onInteractiveChange: () => resolve(),
       };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-
-      props.interactive = true;
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      renderElement(React.createElement(OsWindowReact, props));
+      renderElement(React.createElement(OsWindowReact, {
+        ...props,
+        interactive: true,
+      }));
     }));
 
     it('has correct event details', async () => {
@@ -117,18 +98,11 @@ describe('events', () => {
           interactive: true,
           onInteractiveChange: (e) => resolve(e),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.interactive = false;
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          interactive: false,
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);
@@ -142,14 +116,9 @@ describe('events', () => {
 
   describe('theme-change', () => {
     it('fires when os-window theme changes', () => new Promise((resolve) => {
-      const props = {
+      renderElement(React.createElement(OsWindowReact, {
         onThemeChange: () => resolve(),
-      };
-      const sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
       osWindowInstance.theme = 'dark';
     }));
@@ -159,18 +128,11 @@ describe('events', () => {
         theme: 'light',
         onThemeChange: () => resolve(),
       };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-
-      props.theme = 'dark';
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      renderElement(React.createElement(OsWindowReact, props));
+      renderElement(React.createElement(OsWindowReact, {
+        ...props,
+        theme: 'dark',
+      }));
     }));
 
     it('has correct event details', async () => {
@@ -179,18 +141,11 @@ describe('events', () => {
           theme: 'dark',
           onThemeChange: (e) => resolve(e),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.theme = 'light';
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          theme: 'light',
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);
@@ -206,17 +161,11 @@ describe('events', () => {
     const supported = customElements.get('os-window').supportedOsThemes;
     supported.forEach((expected) => {
       it(`fires when os-window osTheme changes to ${expected}`, () => new Promise((resolve) => {
-        const props = {
+        renderElement(React.createElement(OsWindowReact, {
           onOsThemeChange: () => resolve(),
           osTheme: supported.find((osTheme) => osTheme !== expected),
-        };
-        const sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        }));
         const osWindowInstance = container.querySelector('os-window');
-
         osWindowInstance.osTheme = expected;
       }));
 
@@ -225,18 +174,11 @@ describe('events', () => {
           onOsThemeChange: (e) => resolve(e.detail.newOsTheme),
           osTheme: supported.find((osTheme) => osTheme !== expected),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.osTheme = expected;
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          osTheme: expected,
+        }));
       }));
     });
 
@@ -246,18 +188,11 @@ describe('events', () => {
           osTheme: 'mac',
           onOsThemeChange: (e) => resolve(e),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.osTheme = 'win-xp';
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          osTheme: 'win-xp',
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);
@@ -273,37 +208,24 @@ describe('events', () => {
     const supported = customElements.get('os-window').supportedWindowStates;
     supported.forEach((expected) => {
       it(`fires when os-window windowState changes to ${expected}`, () => new Promise((resolve) => {
-        const props = {
+        renderElement(React.createElement(OsWindowReact, {
           onWindowStateChange: () => resolve(),
           windowState: supported.find((windowState) => windowState !== expected),
-        };
-        const sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        }));
         const osWindowInstance = container.querySelector('os-window');
-
         osWindowInstance.windowState = expected;
       }));
 
-      it('fires when os-window windowState data changes', async () => new Promise((resolve) => {
+      it(`fires when os-window windowState data changes to ${expected}`, () => new Promise((resolve) => {
         const props = {
           onWindowStateChange: (e) => resolve(e.detail.newWindowState),
           windowState: supported.find((windowState) => windowState !== expected),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.windowState = expected;
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          windowState: expected,
+        }));
       }));
     });
 
@@ -313,18 +235,11 @@ describe('events', () => {
           windowState: 'maximized',
           onWindowStateChange: (e) => resolve(e),
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.windowState = 'minimized';
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          windowState: 'minimized',
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);
@@ -338,35 +253,22 @@ describe('events', () => {
 
   describe('window-title', () => {
     it('fires when os-window windowTitle changes', () => new Promise((resolve) => {
-      const props = {
+      renderElement(React.createElement(OsWindowReact, {
         onWindowTitleChange: () => resolve(),
-      };
-      const sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
-
       osWindowInstance.windowTitle = 'new window title';
     }));
 
-    it('fires when os-window windowTitle data changes', async () => new Promise((resolve) => {
+    it('fires when os-window windowTitle data changes', () => new Promise((resolve) => {
       const props = {
         onWindowTitleChange: (e) => resolve(e.detail.newWindowTitle),
       };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-
-      props.windowTitle = 'new window title';
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      renderElement(React.createElement(OsWindowReact, props));
+      renderElement(React.createElement(OsWindowReact, {
+        ...props,
+        windowTitle: 'new window title',
+      }));
     }));
 
     it('has correct event details', async () => {
@@ -377,18 +279,11 @@ describe('events', () => {
           onWindowTitleChange: (e) => resolve(e),
           windowTitle: oldWindowTitle,
         };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-
-        props.windowTitle = newWindowTitle;
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, props));
+        renderElement(React.createElement(OsWindowReact, {
+          ...props,
+          windowTitle: newWindowTitle,
+        }));
       });
       const actualEvent = await p;
       chai.expect(actualEvent.constructor).to.equal(CustomEvent);

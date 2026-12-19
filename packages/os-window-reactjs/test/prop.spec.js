@@ -1,41 +1,44 @@
-const { OsWindowReact, React } = window;
-const { render, unmountComponentAtNode } = window.ReactDOM;
+import React from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import OsWindowReact from '../main.js';
 
 describe('properties', () => {
   let container;
+  let root;
+
+  const renderElement = (element) => {
+    flushSync(() => {
+      root.render(element);
+    });
+  };
 
   beforeEach(() => {
-    // setup a DOM element as a render target
     container = document.createElement('div');
     document.body.appendChild(container);
+    root = createRoot(container);
   });
 
   afterEach(() => {
-    unmountComponentAtNode(container);
+    flushSync(() => {
+      root.unmount();
+    });
     container.remove();
     container = null;
+    root = null;
   });
+
   describe('windowTitle', () => {
-    it('reflects change to os-window', async () => {
+    it('reflects change to os-window', () => {
       const expectedPropValue = 'expected prop value';
-      const props = {
+      renderElement(React.createElement(OsWindowReact, {
         windowTitle: undefined,
-      };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
 
-      props.windowTitle = expectedPropValue;
-
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-      chai.expect(sut.props.windowTitle).to.equal(expectedPropValue);
+      renderElement(React.createElement(OsWindowReact, {
+        windowTitle: expectedPropValue,
+      }));
       chai.expect(osWindowInstance.windowTitle).to.equal(expectedPropValue);
       chai.expect(osWindowInstance.getAttribute('window-title')).to.equal(expectedPropValue);
     });
@@ -44,27 +47,18 @@ describe('properties', () => {
   describe('windowState', () => {
     const osWindow = customElements.get('os-window');
     osWindow.supportedWindowStates.forEach((expectedPropValue) => {
-      it(`reflects change to ${expectedPropValue} to os-window`, async () => {
-        const props = {
-          windowState: osWindow.supportedWindowStates.find(
-            (windowState) => windowState !== expectedPropValue,
-          ),
-        };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
+      it(`reflects change to ${expectedPropValue} to os-window`, () => {
+        const initialValue = osWindow.supportedWindowStates.find(
+          (windowState) => windowState !== expectedPropValue,
         );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, {
+          windowState: initialValue,
+        }));
         const osWindowInstance = container.querySelector('os-window');
 
-        props.windowState = expectedPropValue;
-
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-        chai.expect(sut.props.windowState).to.equal(expectedPropValue);
+        renderElement(React.createElement(OsWindowReact, {
+          windowState: expectedPropValue,
+        }));
         chai.expect(osWindowInstance.windowState).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.getAttribute('window-state')).to.equal(expectedPropValue);
       });
@@ -74,25 +68,18 @@ describe('properties', () => {
   describe('theme', () => {
     const osWindow = customElements.get('os-window');
     osWindow.supportedThemes.forEach((expectedPropValue) => {
-      it(`reflects change to ${expectedPropValue} to os-window`, async () => {
-        const props = {
-          theme: undefined,
-        };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
+      it(`reflects change to ${expectedPropValue} to os-window`, () => {
+        const initialValue = osWindow.supportedThemes.find(
+          (theme) => theme !== expectedPropValue,
         );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, {
+          theme: initialValue,
+        }));
         const osWindowInstance = container.querySelector('os-window');
 
-        props.theme = expectedPropValue;
-
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-        chai.expect(sut.props.theme).to.equal(expectedPropValue);
+        renderElement(React.createElement(OsWindowReact, {
+          theme: expectedPropValue,
+        }));
         chai.expect(osWindowInstance.theme).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.getAttribute('theme')).to.equal(expectedPropValue);
       });
@@ -102,25 +89,18 @@ describe('properties', () => {
   describe('osTheme', () => {
     const osWindow = customElements.get('os-window');
     osWindow.supportedOsThemes.forEach((expectedPropValue) => {
-      it(`reflects change to ${expectedPropValue} to os-window`, async () => {
-        const props = {
-          osTheme: undefined,
-        };
-        let sut = React.createElement(
-          OsWindowReact,
-          props,
+      it(`reflects change to ${expectedPropValue} to os-window`, () => {
+        const initialValue = osWindow.supportedOsThemes.find(
+          (osTheme) => osTheme !== expectedPropValue,
         );
-        render(sut, container);
+        renderElement(React.createElement(OsWindowReact, {
+          osTheme: initialValue,
+        }));
         const osWindowInstance = container.querySelector('os-window');
 
-        props.osTheme = expectedPropValue;
-
-        sut = React.createElement(
-          OsWindowReact,
-          props,
-        );
-        render(sut, container);
-        chai.expect(sut.props.osTheme).to.equal(expectedPropValue);
+        renderElement(React.createElement(OsWindowReact, {
+          osTheme: expectedPropValue,
+        }));
         chai.expect(osWindowInstance.osTheme).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.getAttribute('os-theme')).to.equal(expectedPropValue);
       });
@@ -128,96 +108,56 @@ describe('properties', () => {
   });
 
   describe('hover', () => {
-    it('reflects change to false to os-window', async () => {
-      const props = {
+    it('reflects change to false to os-window', () => {
+      renderElement(React.createElement(OsWindowReact, {
         hover: true,
-      };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
 
-      props.hover = false;
-
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-      chai.expect(sut.props.hover).to.equal(false);
+      renderElement(React.createElement(OsWindowReact, {
+        hover: false,
+      }));
       chai.expect(osWindowInstance.hover).to.equal(false);
       chai.expect(osWindowInstance.getAttribute('hover')).to.equal(null);
     });
 
-    it('reflects change to true to os-window', async () => {
-      const props = {
+    it('reflects change to true to os-window', () => {
+      renderElement(React.createElement(OsWindowReact, {
         hover: false,
-      };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
 
-      props.hover = true;
-
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-      chai.expect(sut.props.hover).to.equal(true);
+      renderElement(React.createElement(OsWindowReact, {
+        hover: true,
+      }));
       chai.expect(osWindowInstance.hover).to.equal(true);
       chai.expect(osWindowInstance.getAttribute('hover')).to.equal('hover');
     });
   });
 
   describe('interactive', () => {
-    it('reflects change to false to os-window', async () => {
-      const props = {
+    it('reflects change to false to os-window', () => {
+      renderElement(React.createElement(OsWindowReact, {
         interactive: true,
-      };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
 
-      props.interactive = false;
-
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-      chai.expect(sut.props.interactive).to.equal(false);
+      renderElement(React.createElement(OsWindowReact, {
+        interactive: false,
+      }));
       chai.expect(osWindowInstance.interactive).to.equal(false);
       chai.expect(osWindowInstance.getAttribute('interactive')).to.equal(null);
     });
 
-    it('reflects change to true to os-window', async () => {
-      const props = {
+    it('reflects change to true to os-window', () => {
+      renderElement(React.createElement(OsWindowReact, {
         interactive: false,
-      };
-      let sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
+      }));
       const osWindowInstance = container.querySelector('os-window');
 
-      props.interactive = true;
-
-      sut = React.createElement(
-        OsWindowReact,
-        props,
-      );
-      render(sut, container);
-      chai.expect(sut.props.interactive).to.equal(true);
+      renderElement(React.createElement(OsWindowReact, {
+        interactive: true,
+      }));
       chai.expect(osWindowInstance.interactive).to.equal(true);
       chai.expect(osWindowInstance.getAttribute('interactive')).to.equal('interactive');
     });

@@ -1,6 +1,7 @@
-/* eslint-disable import/extensions */
-import * as lib from './lib/index.js';
+import OsWindowReact from './main.js';
 
 if (typeof window !== 'undefined') {
-  window.OsWindowReact = lib.OsWindowReact(window.React, window.PropTypes);
+  window.OsWindowReact = OsWindowReact;
 }
+
+export default OsWindowReact;
