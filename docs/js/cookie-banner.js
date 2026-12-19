@@ -1,4 +1,5 @@
 import { bootstrapGtag } from './gtag.js';
+import { syncBodyScrollLock } from './scroll-lock.js';
 
 const CONSENT_COOKIE_KEY = 'consent';
 const TWENTY_YEARS_SECONDS = 20 * 365 * 24 * 60 * 60;
@@ -44,15 +45,18 @@ export function initCookieBanner() {
     if (overlay) {
       overlay.hidden = true;
     }
+    syncBodyScrollLock();
     bootstrapGtag();
     return;
   }
 
   if (!overlay || !alertBox || !agreeButton) {
+    syncBodyScrollLock();
     return;
   }
 
   overlay.hidden = false;
+  syncBodyScrollLock();
 
   let animationTimer = null;
 
@@ -72,9 +76,11 @@ export function initCookieBanner() {
 
   const onAgreeClick = () => {
     window.clearTimeout(animationTimer);
+    alertBox.classList.remove('animate');
     document.removeEventListener('click', onDocumentClickCapture, { capture: true });
     setConsentCookie(true);
     overlay.hidden = true;
+    syncBodyScrollLock();
     bootstrapGtag();
   };
 
