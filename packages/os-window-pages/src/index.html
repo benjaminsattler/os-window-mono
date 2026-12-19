@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Os-Window Web component</title>
+  <meta name="description" content="A web component (also known as custom element) based library which provides window decorations from the most common operating systems.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffba36'/%3E%3Ccircle cx='8' cy='9' r='2.5' fill='%23ef534a'/%3E%3Ccircle cx='15' cy='9' r='2.5' fill='%23edc04a'/%3E%3Ccircle cx='22' cy='9' r='2.5' fill='%2397d272'/%3E%3Crect x='4' y='14' width='24' height='14' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./vendor/pico/pico.min.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./vendor/os-window/main.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="site-nav-left">
+        <button
+          type="button"
+          id="nav-drawer-toggle"
+          class="nav-drawer-toggle"
+          aria-label="Open navigation drawer"
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+          data-nav-track="true"
+          data-track-label="drawer"
+          data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z" />
+          </svg>
+        </button>
+        <a
+          href="#"
+          class="brand-title"
+          data-nav-track="true"
+          data-track-label="title"
+          data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+        >Os-Window</a>
+      </div>
+
+      <ul class="site-nav-links">
+        <li>
+          <a
+            href="#gettingstarted"
+            data-nav-track="true"
+            data-track-label="getting started"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Getting Started</a>
+        </li>
+        <li>
+          <a
+            href="#demo"
+            data-nav-track="true"
+            data-track-label="demo"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Demo</a>
+        </li>
+        <li>
+          <a
+            href="#features"
+            data-nav-track="true"
+            data-track-label="features"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Features</a>
+        </li>
+        <li>
+          <a
+            href="#requirements"
+            data-nav-track="true"
+            data-track-label="requirements"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Requirements</a>
+        </li>
+        <li>
+          <a
+            href="#documentation"
+            data-nav-track="true"
+            data-track-label="documentation"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Documentation</a>
+        </li>
+        <li>
+          <a
+            href="#contributing"
+            data-nav-track="true"
+            data-track-label="contributing"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >Contributing</a>
+        </li>
+        <li>
+          <a
+            class="nav-icon-link"
+            aria-label="Open Github Repository"
+            href="https://github.com/benjaminsattler/os-window-mono"
+            target="_blank"
+            rel="noopener"
+            data-nav-track="true"
+            data-track-label="github"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >
+            <img src="./img/gh-32px.png" alt="Github Logo" width="28" height="28">
+          </a>
+        </li>
+        <li>
+          <a
+            class="nav-icon-link nav-npm-link"
+            aria-label="Open npmjs Package Registry"
+            href="https://www.npmjs.com/package/os-window"
+            target="_blank"
+            rel="noopener"
+            data-nav-track="true"
+            data-track-label="npmjs"
+            data-track-config='{"mouseover":["interaction","top-nav-interaction"],"mouseout":["interaction","top-nav-interaction"],"focus":["interaction","top-nav-interaction"],"focusout":["interaction","top-nav-interaction"],"click":["interaction","top-nav-interaction"]}'
+          >
+            <svg width="54" height="22" viewBox="0 0 780 250" aria-hidden="true">
+              <path fill="#231F20" d="M240,250h100v-50h100V0H240V250z M340,50h50v100h-50V50z M480,0v200h100V50h50v150h50V50h50v150h50V0H480z M0,200h100V50h50v150h50V0H0V200z" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <span class="mobile-drawer-title">Os-Window</span>
+      <button type="button" id="nav-drawer-close" class="nav-drawer-close" aria-label="Close navigation drawer">
+        &times;
+      </button>
+    </div>
+    <ul class="mobile-drawer-list">
+      <li>
+        <a
+          href="#gettingstarted"
+          data-drawer-link="true"
+          data-track-label="getting started"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Getting Started</a>
+      </li>
+      <li>
+        <a
+          href="#demo"
+          data-drawer-link="true"
+          data-track-label="demo"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Demo</a>
+      </li>
+      <li>
+        <a
+          href="#features"
+          data-drawer-link="true"
+          data-track-label="features"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Features</a>
+      </li>
+      <li>
+        <a
+          href="#requirements"
+          data-drawer-link="true"
+          data-track-label="requirements"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Requirements</a>
+      </li>
+      <li>
+        <a
+          href="#documentation"
+          data-drawer-link="true"
+          data-track-label="documentation"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Documentation</a>
+      </li>
+      <li>
+        <a
+          href="#contributing"
+          data-drawer-link="true"
+          data-track-label="contributing"
+          data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+        >Contributing</a>
+      </li>
+    </ul>
+    <div class="mobile-drawer-icons">
+      <a
+        rel="noopener"
+        href="https://github.com/benjaminsattler/os-window-mono"
+        target="_blank"
+        aria-label="Link to Github Repository"
+        data-track-label="github"
+        data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+      >
+        <img src="./img/gh-32px.png" alt="Github Logo" width="32" height="32">
+      </a>
+      <a
+        rel="noopener"
+        href="https://www.npmjs.com/package/os-window"
+        target="_blank"
+        aria-label="Link to npmjs Package Registry"
+        data-track-label="npmjs"
+        data-track-config='{"mouseover":["interaction","mobile-nav-interaction"],"mouseout":["interaction","mobile-nav-interaction"],"focus":["interaction","mobile-nav-interaction"],"focusout":["interaction","mobile-nav-interaction"],"click":["interaction","mobile-nav-interaction"]}'
+      >
+        <svg width="64" height="24" viewBox="0 0 780 250" aria-hidden="true">
+          <path fill="#ffffff" d="M240,250h100v-50h100V0H240V250z M340,50h50v100h-50V50z M480,0v200h100V50h50v150h50V50h50v150h50V0H480z M0,200h100V50h50v150h50V0H0V200z" />
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <section class="hero" aria-label="Hero">
+    <div class="hero-inner">
+      <div class="hero-title">Os-Window</div>
+      <div class="hero-subtitle">Web Component</div>
+      <p class="hero-tagline">Interactive application windows for your website</p>
+      <div class="hero-actions">
+        <a
+          href="#gettingstarted"
+          role="button"
+          class="hero-btn hero-btn-primary"
+          data-track-label="hero-primary"
+          data-track-config='{"mouseover":["interaction","hero-interaction"],"mouseout":["interaction","hero-interaction"],"focus":["interaction","hero-interaction"],"focusout":["interaction","hero-interaction"],"click":["interaction","hero-interaction"]}'
+        >Get started</a>
+        <a
+          href="#demo"
+          role="button"
+          class="hero-btn hero-btn-secondary"
+          data-track-label="hero-secondary"
+          data-track-config='{"mouseover":["interaction","hero-interaction"],"mouseout":["interaction","hero-interaction"],"focus":["interaction","hero-interaction"],"focusout":["interaction","hero-interaction"],"click":["interaction","hero-interaction"]}'
+        >Try it!</a>
+      </div>
+      <div class="hero-badge">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://www.npmjs.com/package/os-window"
+          data-track-label="hero-npmjs"
+          data-track-config='{"mouseover":["interaction","hero-interaction"],"mouseout":["interaction","hero-interaction"],"focus":["interaction","hero-interaction"],"focusout":["interaction","hero-interaction"],"click":["interaction","hero-interaction"]}'
+        >
+          <img src="https://img.shields.io/npm/v/os-window" alt="npm Version">
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container page-content">
+    <section class="page-section" aria-labelledby="gettingstarted">
+      <h1 id="gettingstarted" data-anchor>Getting started</h1>
+      <p>Choose any of the following methods to get started</p>
+
+      <h2>Install via node package manager</h2>
+      <p>Run the following command in your command line to add os-window to your project</p>
+      <os-window
+        interactive="interactive"
+        hover="hover"
+        theme="dark"
+        data-track-label="page-index-gettingstarted-packagemanager"
+        data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"],"hover-change":["os-window-engagement","page-index-interaction"],"interactive-change":["os-window-engagement","page-index-interaction"],"os-theme-change":["os-window-engagement","page-index-interaction"],"theme-change":["os-window-engagement","page-index-interaction"],"window-title-change":["os-window-engagement","page-index-interaction"],"window-state-change":["os-window-engagement","page-index-interaction"]}'
+      >
+        <pre class="sourcecode shell"><code># for NPM</code>
+<code class="line">&gt; npm install --save os-window</code>
+<code></code>
+<code># for YARN</code>
+<code>&gt; yarn add os-window</code>
+<code></code>
+<code># for PNPM</code>
+<code>&gt; pnpm add os-window</code></pre>
+      </os-window>
+
+      <h2>Include the module</h2>
+      <p>Include the JavaScript module in your HTML page</p>
+      <os-window
+        interactive="interactive"
+        hover="hover"
+        theme="dark"
+        data-track-label="page-index-gettingstarted-module-inclusion"
+        data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"],"hover-change":["os-window-engagement","page-index-interaction"],"interactive-change":["os-window-engagement","page-index-interaction"],"os-theme-change":["os-window-engagement","page-index-interaction"],"theme-change":["os-window-engagement","page-index-interaction"],"window-title-change":["os-window-engagement","page-index-interaction"],"window-state-change":["os-window-engagement","page-index-interaction"]}'
+      >
+        <pre class="sourcecode html"><code>&lt;script type=&quot;module&quot; src=&quot;node_modules/os-window/main.js&quot;&gt;&lt;/script&gt;</code></pre>
+      </os-window>
+
+      <p>Or import the module into your JavaScript code</p>
+      <os-window
+        interactive="interactive"
+        hover="hover"
+        theme="dark"
+        data-track-label="page-index-gettingstarted-module-import"
+        data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"],"hover-change":["os-window-engagement","page-index-interaction"],"interactive-change":["os-window-engagement","page-index-interaction"],"os-theme-change":["os-window-engagement","page-index-interaction"],"theme-change":["os-window-engagement","page-index-interaction"],"window-title-change":["os-window-engagement","page-index-interaction"],"window-state-change":["os-window-engagement","page-index-interaction"]}'
+      >
+        <pre class="sourcecode javascript"><code>import 'os-window';</code></pre>
+      </os-window>
+
+      <h2>Use the CDN</h2>
+      <p>This project is also published to the CDN unpkg, which enables you to skip any local module installation when including this module in your webpage:</p>
+      <os-window
+        interactive="interactive"
+        hover="hover"
+        theme="dark"
+        data-track-label="page-index-gettingstarted-module-cdn"
+        data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"],"hover-change":["os-window-engagement","page-index-interaction"],"interactive-change":["os-window-engagement","page-index-interaction"],"os-theme-change":["os-window-engagement","page-index-interaction"],"theme-change":["os-window-engagement","page-index-interaction"],"window-title-change":["os-window-engagement","page-index-interaction"],"window-state-change":["os-window-engagement","page-index-interaction"]}'
+      >
+        <pre class="sourcecode html"><code>&lt;!-- Include specific version (recommended) --&gt;</code>
+<code>&lt;script type=&quot;module&quot; src=&quot;https://unpkg.com/os-window@0.3.0&quot;&gt;&lt;/script&gt;</code>
+<code></code>
+<code>&lt;!-- Include latest version (not recommended) --&gt;</code>
+<code>&lt;script type=&quot;module&quot; src=&quot;https://unpkg.com/os-window&quot;&gt;&lt;/script&gt;</code></pre>
+      </os-window>
+
+      <p>
+        For more information have a look at the
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window/doc/installation.md"
+          data-track-label="page-index-gettingstarted-installation"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >installation guide</a>
+        or the detailled
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window/doc/index.md"
+          data-track-label="page-index-gettingstarted-documentation"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >documentation</a>.
+      </p>
+
+      <h2>Framework integration</h2>
+      <p>You can also use any of the following available framework integrations:</p>
+      <ul>
+        <li>
+          <a
+            rel="noopener"
+            href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window-vue"
+            target="_blank"
+            data-track-label="page-index-integrations-vue"
+            data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+          >component adapter for Vue.js</a>
+        </li>
+        <li>
+          <a
+            rel="noopener"
+            href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window-reactjs"
+            target="_blank"
+            data-track-label="page-index-integrations-reactjs"
+            data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+          >component adapter for react.js</a>
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="page-section" aria-labelledby="demo">
+      <h1 id="demo" data-anchor>Demo</h1>
+      <p>
+        Feel free to play around with this interactive demonstration of os-window by changing the controls on the right and observe their effects on the os-window instance on the left.
+      </p>
+
+      <div class="demo-panel">
+        <div class="demo-preview">
+          <os-window
+            id="demo-window"
+            class="demo-window"
+            theme="light"
+            os-theme="mac"
+            window-state="maximized"
+            interactive="interactive"
+            hover="hover"
+            window-title="Demo Window Title"
+            data-track-label="os-window-demo"
+            data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"],"hover-change":["os-window-engagement","demo-panel-engagement"],"interactive-change":["os-window-engagement","demo-panel-engagement"],"os-theme-change":["os-window-engagement","demo-panel-engagement"],"theme-change":["os-window-engagement","demo-panel-engagement"],"window-title-change":["os-window-engagement","demo-panel-engagement"],"window-state-change":["os-window-engagement","demo-panel-engagement"]}'
+          ><p class="demo-window-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec et gravida massa. Mauris est metus, egestas eget mi et, condimentum sodales nisi. Nulla eu odio pellentesque, ultrices purus ut, finibus nisi. In mollis fermentum libero condimentum porta. Cras vehicula venenatis lectus, et auctor ipsum. Nullam vulputate a urna commodo sodales. Nunc sagittis sapien eros, a faucibus purus condimentum et.</p></os-window>
+        </div>
+
+        <div class="demo-controls">
+          <div
+            class="demo-switch-row"
+            data-track-label="os-window-demo-theme"
+            data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+          >
+            <label for="demo-theme">
+              <input id="demo-theme" type="checkbox" role="switch">
+              Dark Mode
+            </label>
+            <span
+              class="info-tooltip"
+              tabindex="0"
+              aria-label="Dark mode info"
+              data-tooltip="You can switch the window between dark mode and light mode"
+              data-placement="bottom"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z" />
+              </svg>
+            </span>
+          </div>
+
+          <div
+            class="demo-switch-row"
+            data-track-label="os-window-demo-window-state"
+            data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+          >
+            <label for="demo-window-state">
+              <input id="demo-window-state" type="checkbox" role="switch">
+              Minimize
+            </label>
+            <span
+              class="info-tooltip"
+              tabindex="0"
+              aria-label="Minimize info"
+              data-tooltip="You can minimize or maximize the window. A minimized window will only show its titlebar"
+              data-placement="bottom"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z" />
+              </svg>
+            </span>
+          </div>
+
+          <div
+            class="demo-switch-row"
+            data-track-label="os-window-demo-buttons-enable"
+            data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+          >
+            <label for="demo-interactive">
+              <input id="demo-interactive" type="checkbox" role="switch" checked>
+              Enable window buttons
+            </label>
+            <span
+              class="info-tooltip"
+              tabindex="0"
+              aria-label="Window buttons info"
+              data-tooltip="Enabled maximize and minimize window buttons respond to click events and cause the window to change its state respectively"
+              data-placement="bottom"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z" />
+              </svg>
+            </span>
+          </div>
+
+          <div
+            class="demo-switch-row"
+            data-track-label="os-window-demo-buttons-hover"
+            data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+          >
+            <label for="demo-hover">
+              <input id="demo-hover" type="checkbox" role="switch" checked>
+              Enable button hover effects
+            </label>
+            <span
+              class="info-tooltip"
+              tabindex="0"
+              aria-label="Hover effects info"
+              data-tooltip="When enabled then the button labels show when the mouse hovers over them"
+              data-placement="bottom"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z" />
+              </svg>
+            </span>
+          </div>
+
+          <label for="demo-os-theme">
+            Os-Theme
+            <select
+              id="demo-os-theme"
+              data-track-label="os-window-demo-os-theme"
+              data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+            >
+              <option value="mac" selected>mac</option>
+              <option value="win-xp">win-xp</option>
+              <option value="win-7">win-7</option>
+            </select>
+          </label>
+
+          <label for="demo-window-title">
+            Window Titlebar text
+            <input
+              id="demo-window-title"
+              type="text"
+              value="Demo Window Title"
+              data-track-label="os-window-demo-window-title"
+              data-track-config='{"mouseover":["interaction","demo-interaction"],"mouseout":["interaction","demo-interaction"],"focus":["interaction","demo-interaction"],"focusout":["interaction","demo-interaction"],"click":["interaction","demo-interaction"]}'
+            >
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <hr>
+
+    <section class="page-section" aria-labelledby="requirements">
+      <h1 id="requirements" data-anchor>Requirements</h1>
+      <ul>
+        <li>
+          Browsers
+          <ul>
+            <li>IE: not supported</li>
+            <li>Edge: Ver. &gt;= 80</li>
+            <li>Firefox: Ver. &gt;= 63</li>
+            <li>Chrome: Ver. &gt;= 67</li>
+            <li>Safari: Ver. &gt;= 10.1</li>
+            <li>Opera: Ver &gt;= 41</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="page-section" aria-labelledby="features">
+      <h1 id="features" data-anchor>Features</h1>
+      <ul>
+        <li>switch operating system designs</li>
+        <li>switch between light &amp; dark themes</li>
+        <li>create non-interactive or interactive window frames</li>
+        <li>use any HTML as window contents</li>
+        <li>
+          fully scriptable interface
+          <ul>
+            <li>listen to events from the window</li>
+            <li>dynamically toggle any property (including design and theme)</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="page-section" aria-labelledby="documentation">
+      <h1 id="documentation" data-anchor>Documentation</h1>
+      <p>
+        Find more detailed information in the
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window/doc/index.md"
+          target="_blank"
+          data-track-label="page-index-documentation-documentation"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >documentation</a>
+        hosted over at GitHub.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="page-section" aria-labelledby="contributing">
+      <h1 id="contributing" data-anchor>Contributing</h1>
+      <p>
+        If you have any ideas, just
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/issues/new"
+          target="_blank"
+          data-track-label="page-index-contributing-ideas"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >open an issue</a>
+        and tell me what you think.
+      </p>
+      <p>
+        If you find any bugs, just
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/issues/new"
+          target="_blank"
+          data-track-label="page-index-contributing-bugs"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >open an issue</a>
+        and let me know. Or go right ahead and create a
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/pulls/"
+          target="_blank"
+          data-track-label="page-index-contributing-pullrequest"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >pull request</a>.
+      </p>
+      <p>
+        If you'd like to contribute, please fork
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/"
+          target="_blank"
+          data-track-label="page-index-contributing-fork"
+          data-track-config='{"mouseover":["interaction","page-index-interaction"],"mouseout":["interaction","page-index-interaction"],"focus":["interaction","page-index-interaction"],"focusout":["interaction","page-index-interaction"],"click":["interaction","page-index-interaction"]}'
+        >the source code</a>
+        and make changes as you'd like. Pull requests are warmly welcome.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-row">
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window/doc/index.md"
+          data-track-label="footer-link-documentation"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >Documentation</a>
+        &middot;
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/releases"
+          data-track-label="footer-link-downloads"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >Downloads</a>
+        &middot;
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono"
+          data-track-label="footer-link-sourcecode"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >Source Code</a>
+        &middot;
+        <a
+          rel="noopener"
+          href="https://www.npmjs.com/package/os-window"
+          data-track-label="footer-link-npmjs"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >npm.js</a>
+        &middot;
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/issues"
+          data-track-label="footer-link-bugreport"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >Bugreport</a>
+        &middot;
+        <a
+          rel="noopener"
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/LICENSE"
+          data-track-label="footer-link-license"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >License</a>
+      </div>
+      <div class="site-footer-row site-footer-integrations">
+        Available integrations:
+        <a
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window-vue"
+          rel="noopener"
+          data-track-label="footer-link-integration-vuejs"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >Vue.js</a>
+        &middot;
+        <a
+          href="https://github.com/benjaminsattler/os-window-mono/blob/master/packages/os-window-reactjs"
+          rel="noopener"
+          data-track-label="footer-link-integration-reactjs"
+          data-track-config='{"mouseover":["interaction","footer-interaction"],"mouseout":["interaction","footer-interaction"],"focus":["interaction","footer-interaction"],"focusout":["interaction","footer-interaction"],"click":["interaction","footer-interaction"]}'
+        >react.js</a>
+      </div>
+    </div>
+  </footer>
+
+  <div
+    id="cookie-banner-overlay"
+    class="osw-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cookie-banner-text"
+    hidden
+  >
+    <div id="cookie-banner-alert" class="consent-alert">
+      <div class="consent-alert-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4m0 2.18l7 3.12v4.7c0 4.67-3.13 8.95-7 10.18-3.87-1.23-7-5.51-7-10.18V6.3l7-3.12M12 7a2.5 2.5 0 0 0-2.5 2.5V11H9a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-.5V9.5A2.5 2.5 0 0 0 12 7m0 1.2a1.3 1.3 0 0 1 1.3 1.3V11h-2.6V9.5A1.3 1.3 0 0 1 12 8.2Z" />
+        </svg>
+      </div>
+      <div id="cookie-banner-text" class="consent-alert-message">
+        This website uses Cookies in order to improve your online experience and to understand how this website is being used. By clicking on "Agree" you consent to the use of Cookies.
+      </div>
+      <div class="consent-alert-action">
+        <button type="button" id="cookie-banner-agree" class="consent-agree-btn">
+          Agree
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

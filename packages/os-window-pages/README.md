@@ -6,59 +6,53 @@
 
 ## Structure
 
-This project is based on [nuxt.js](https://nuxtjs.org/) and runs on github pages based on this repository.
-In this repository you'll find both the development files and the SSR rendered output:
-- [packages/os-window-pages/](./packages/os-window-pages/) Holds the development files
-- [docs/](./docs/) Holds the SSR files that'll be played out using github pages.
+This website is built with Vanilla HTML, ES Modules JavaScript, [Pico CSS](https://picocss.com/), and the core `os-window` Web Component, and runs on GitHub Pages from this repository:
+- [packages/os-window-pages/](./) holds the source files and static site builder
+- [docs/](../../docs/) holds the generated static site served by GitHub Pages
 
-During each monorepo release the `deploy.sh` script gets invoked which will compile new SSR pages and copy them to the correct folder for direct access via GitHub pages.
+During each monorepo release, `deploy.sh` builds the static site into `dist/` and copies it into `docs/`.
 
 ## Development
 
-For dependency management this project uses `yarn`. The command for installing dependencies is just
+Install dependencies from the monorepo root with `pnpm`:
 
 ```shell
-> yarn
+pnpm install
 ```
 
-After all dependencies and devDependencies have been installed successfully, then you can start the development server by issuing the command
+Start the local static dev server (builds to `dist/`, watches `src/` and `static/` for changes, and serves on `http://localhost:3000`):
 
 ```shell
-> yarn workspace os-window-pages dev
+pnpm --filter os-window-pages dev
 ```
 
-This should make the development app available under the local address `http://localhost:3000`
-
-## Linting
-
-There's a linter configuration included in this repository. You can run the linter manually by issuing this command:
+Build the static site into `dist/`:
 
 ```shell
-> yarn workspace os-window-pages lint-all
+pnpm --filter os-window-pages build
 ```
 
-The linter will automatically be run on any staged files in a pre-commit hook, and on the CI pipeline after each push.
+## Linting & Testing
+
+Run ESLint:
+
+```shell
+pnpm --filter os-window-pages lint-all
+```
+
+Run the Playwright smoke test against `dist/`:
+
+```shell
+pnpm --filter os-window-pages test
+```
 
 ## Deploying
 
-Deploying a new version of the website means to create a new release for the whole monorepo. in order to do this please have a look at the [corresponding section of the monorepo development documentation](../../DEVELOPMENT.md#releases).
+To build and copy a release (or preview) into `docs/`:
 
-Before deploying a new version of the website please ensure that the worktree is clean (no uncomitted changes). 
-
-### Deploy preview
-
-If you want to preview the SSR files, then you can issue the command
 ```shell
-> ./packages/os-window-pages/deploy.sh preview
+./packages/os-window-pages/deploy.sh <version-or-preview>
 ```
-
-This will run the SSR generation. The script will end with the generated SSR files in the folder `/docs/`. An easy way to check the SSR pages could be to spawn any simple http webserver in the `docs` directory, such as
-
-```shell
-> python -m SimpleHTTPServer 8080
-````
-
-This would allow you so look at the SSR pages under the URL `http://localhost:8080`.
 
 ## Contributing
 If you have any ideas, just [open an issue][issues] and tell me what you think.

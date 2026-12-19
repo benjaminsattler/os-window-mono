@@ -1,15 +1,20 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 set -euxo pipefail
 
-[ $# -ne 1 ] && echo "Missing release tag" && exit 1;
+[ $# -ne 1 ] && echo "Missing release tag" && exit 1
 
-PAGES_BRANCH=master
-SCRIPTPATH=$(realpath $(dirname $0))/
-ROOTPATH=$(realpath ${SCRIPTPATH}../../)/
+SCRIPTPATH=$(realpath "$(dirname "$0")")/
+ROOTPATH=$(realpath "${SCRIPTPATH}../../")/
 HEAD_TAG="${1}"
 
-PAGES_DIST_SUBFOLDER=$(realpath ${ROOTPATH}"docs/")
-NUXT_ENV_GTM_OSW_PAGE_VERSION="${HEAD_TAG}" yarn --cwd "${ROOTPATH}" workspace os-window-pages generate
-rm -rf "${PAGES_DIST_SUBFOLDER}" 
-cp -r "${SCRIPTPATH}"dist/ "${PAGES_DIST_SUBFOLDER}"
+PAGES_DIST_SUBFOLDER="${ROOTPATH}docs"
+
+if [ -f "${ROOTPATH}pnpm-workspace.yaml" ]; then
+  OSW_PAGE_VERSION="${HEAD_TAG}" pnpm --dir "${ROOTPATH}" --filter os-window-pages run build
+else
+  OSW_PAGE_VERSION="${HEAD_TAG}" node "${SCRIPTPATH}scripts/build.js"
+fi
+
+rm -rf "${PAGES_DIST_SUBFOLDER}"
+cp -r "${SCRIPTPATH}dist" "${PAGES_DIST_SUBFOLDER}"

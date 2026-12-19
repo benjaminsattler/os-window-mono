@@ -1,4 +1,3 @@
 {
-  "*.{js,vue}": "yarn run lint-files",
-  "*.{css,vue}": "yarn run stylelint"
+  "*.js": "pnpm run lint-files"
 }
