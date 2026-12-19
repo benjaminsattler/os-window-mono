@@ -2,8 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Vue Tests</title>
+    <title>Vue Debug</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "/hoist/node_modules/vue/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="app">
@@ -65,7 +72,7 @@
             <label>
               Os-Theme
               <select v-model="osTheme">
-                <option v-for="osTheme in availableOsThemes" :key="osTheme" :value="osTheme">{{ osTheme }}</option>
+                <option v-for="option in availableOsThemes" :key="option" :value="option">{{ option }}</option>
               </select>
             </label>
           </div>
@@ -73,7 +80,7 @@
             <label>
               Theme
               <select v-model="theme">
-                <option v-for="theme in availableThemes" :key="theme" :value="theme">{{ theme }}</option>
+                <option v-for="option in availableThemes" :key="option" :value="option">{{ option }}</option>
               </select>
             </label>
           </div>
@@ -81,7 +88,7 @@
             <label>
               Window-State
               <select v-model="windowState">
-                <option v-for="windowState in availableWindowStates" :key="windowState" :value="windowState">{{ windowState }}</option>
+                <option v-for="option in availableWindowStates" :key="option" :value="option">{{ option }}</option>
               </select>
             </label>
           </div>
@@ -91,7 +98,6 @@
               <input type="text" v-model="windowTitle">
             </label>
           </div>
-          <div>
         </fieldset>
       </div>
       <div style="display: flex; flex-wrap: nowrap; margin-bottom: 1rem;">
@@ -113,26 +119,24 @@
             <img src="https://placekitten.com/250/250">
           </os-window-vue>
         </div>
-        <div id="oswrapp-html" style="margin: 1rem; flex: 1 1 50%; white-space: pre; font-family: monospace"></div>
+        <div id="oswrapp-html" style="margin: 1rem; flex: 1 1 50%; white-space: pre-wrap; font-family: monospace"></div>
       </div>
     </div>
-    <script type="module" src="/hoist/node_modules/prettier/standalone.js"></script>
-    <script type="module" src="/hoist/node_modules/prettier/parser-html.js"></script>
-    <script type="module" src="/hoist/node_modules/vue/dist/vue.js"></script>
     <script type="module" src="/hoist/node_modules/os-window/main.js"></script>
     <script type="module" src="../browser.js"></script>
     <script type="module">
-      new Vue({
-        components: {
-          osWindowVue: window.OsWindowVue,
-        },
-        data: {
-          hover: true,
-          interactive: true,
-          osTheme: 'mac',
-          theme: 'dark',
-          windowState: 'maximized',
-          windowTitle: 'my window title',
+      import { createApp } from 'vue';
+
+      const app = createApp({
+        data() {
+          return {
+            hover: true,
+            interactive: true,
+            osTheme: 'mac',
+            theme: 'dark',
+            windowState: 'maximized',
+            windowTitle: 'my window title',
+          };
         },
         computed: {
           availableOsThemes() {
@@ -145,37 +149,39 @@
             return customElements.get('os-window').supportedWindowStates;
           },
         },
-        el: "#app",
         methods: {
-          onHoverChange({ oldValue, newValue }) {
-            this.hover = newValue;
-            this.logEvent('hoverChange', ...arguments);
+          onHoverChange(detail) {
+            this.hover = detail.newValue;
+            this.logEvent('hoverChange', detail);
           },
-          onInteractiveChange({ oldValue, newValue }) {
-            this.interactive = newValue;
-            this.logEvent('interactiveChange', ...arguments);
+          onInteractiveChange(detail) {
+            this.interactive = detail.newValue;
+            this.logEvent('interactiveChange', detail);
           },
-          onOsThemeChange({ oldOsTheme, newOsTheme }) {
-            this.osTheme = newOsTheme;
-            this.logEvent('osThemeChange', ...arguments);
+          onOsThemeChange(detail) {
+            this.osTheme = detail.newOsTheme;
+            this.logEvent('osThemeChange', detail);
           },
-          onThemeChange({ oldTheme, newTheme }) {
-            this.theme = newTheme;
-            this.logEvent('themeChange', ...arguments);
+          onThemeChange(detail) {
+            this.theme = detail.newTheme;
+            this.logEvent('themeChange', detail);
           },
-          onWindowStateChange({ oldWindowState, newWindowState }) {
-            this.windowState = newWindowState;
-            this.logEvent('windowStateChange', ...arguments);
+          onWindowStateChange(detail) {
+            this.windowState = detail.newWindowState;
+            this.logEvent('windowStateChange', detail);
           },
-          onWindowTitleChange({ oldWindowTitle, newWindowTitle }) {
-            this.windowTitle = newWindowTitle;
-            this.logEvent('windowTitleChange', ...arguments);
+          onWindowTitleChange(detail) {
+            this.windowTitle = detail.newWindowTitle;
+            this.logEvent('windowTitleChange', detail);
           },
           logEvent(eventName, event) {
             console.log('os-window-vue: new event fired', eventName, event);
           },
         },
       });
+      app.use(window.OsWindowVue);
+      app.mount('#app');
+
       const hoverControl = document.querySelector('#osw-hover');
       const interactiveControl = document.querySelector('#osw-interactive');
       const osWindowInstance = document.querySelector('#app os-window');
@@ -183,23 +189,24 @@
       const themeControl = document.querySelector('#osw-theme');
       const windowStateControl = document.querySelector('#osw-window-state');
       const windowTitleControl = document.querySelector('#osw-window-title');
-      const supportedOsThemes = customElements.get('os-window').supportedOsThemes;
-      const supportedThemes = customElements.get('os-window').supportedThemes;
-      const supportedWindowStates = customElements.get('os-window').supportedWindowStates;
+      const { supportedOsThemes, supportedThemes, supportedWindowStates } = customElements.get('os-window');
 
       for (let i = 0; i < supportedOsThemes.length; i += 1) {
         const newOption = document.createElement('option');
-        newOption.value = newOption.label = supportedOsThemes[i];
+        newOption.value = supportedOsThemes[i];
+        newOption.label = supportedOsThemes[i];
         osThemeControl.add(newOption);
       }
       for (let i = 0; i < supportedThemes.length; i += 1) {
         const newOption = document.createElement('option');
-        newOption.value = newOption.label = supportedThemes[i];
+        newOption.value = supportedThemes[i];
+        newOption.label = supportedThemes[i];
         themeControl.add(newOption);
       }
       for (let i = 0; i < supportedWindowStates.length; i += 1) {
         const newOption = document.createElement('option');
-        newOption.value = newOption.label = supportedWindowStates[i];
+        newOption.value = supportedWindowStates[i];
+        newOption.label = supportedWindowStates[i];
         windowStateControl.add(newOption);
       }
 
@@ -208,99 +215,91 @@
       };
 
       hoverControl.checked = osWindowInstance.hover;
-      hoverControl.addEventListener('change', function () {
+      hoverControl.addEventListener('change', () => {
         osWindowInstance.hover = hoverControl.checked;
       });
-      osWindowInstance.addEventListener('hoverChange', function (e) {
+      osWindowInstance.addEventListener('hoverChange', (e) => {
         hoverControl.checked = e.detail.newValue;
-        logEvent('hoveChange', ...arguments);
+        logEvent('hoverChange', e);
       });
 
       interactiveControl.checked = osWindowInstance.interactive;
-      interactiveControl.addEventListener('change', function () {
+      interactiveControl.addEventListener('change', () => {
         osWindowInstance.interactive = interactiveControl.checked;
       });
-      osWindowInstance.addEventListener('interactiveChange', function (e) {
+      osWindowInstance.addEventListener('interactiveChange', (e) => {
         interactiveControl.checked = e.detail.newValue;
-        logEvent('interactiveChange', ...arguments);
+        logEvent('interactiveChange', e);
       });
 
       osThemeControl.selectedIndex = Array.prototype.findIndex.call(
         osThemeControl.options,
-        (option) => option.value === osWindowInstance.osTheme
+        (option) => option.value === osWindowInstance.osTheme,
       );
-      osThemeControl.addEventListener('input', function () {
+      osThemeControl.addEventListener('input', () => {
         osWindowInstance.osTheme = osThemeControl.options[osThemeControl.selectedIndex].value;
       });
-      osWindowInstance.addEventListener('osThemeChange', function (e) {
+      osWindowInstance.addEventListener('osThemeChange', (e) => {
         osThemeControl.selectedIndex = Array.prototype.findIndex.call(
           osThemeControl.options,
-          (option) => option.value === e.detail.newOsTheme
+          (option) => option.value === e.detail.newOsTheme,
         );
-        logEvent('osThemeChange', ...arguments);
+        logEvent('osThemeChange', e);
       });
 
       themeControl.selectedIndex = Array.prototype.findIndex.call(
         themeControl.options,
-        (option) => option.value === osWindowInstance.theme
+        (option) => option.value === osWindowInstance.theme,
       );
-      themeControl.addEventListener('input', function () {
+      themeControl.addEventListener('input', () => {
         osWindowInstance.theme = themeControl.options[themeControl.selectedIndex].value;
       });
-      osWindowInstance.addEventListener('themeChange', function (e) {
+      osWindowInstance.addEventListener('themeChange', (e) => {
         themeControl.selectedIndex = Array.prototype.findIndex.call(
           themeControl.options,
-          (option) => option.value === e.detail.newTheme
+          (option) => option.value === e.detail.newTheme,
         );
-        logEvent('themeChange', ...arguments);
+        logEvent('themeChange', e);
       });
-
 
       windowStateControl.selectedIndex = Array.prototype.findIndex.call(
         windowStateControl.options,
-        (option) => option.value === osWindowInstance.windowState
+        (option) => option.value === osWindowInstance.windowState,
       );
-      windowStateControl.addEventListener('input', function () {
+      windowStateControl.addEventListener('input', () => {
         osWindowInstance.windowState = windowStateControl.options[windowStateControl.selectedIndex].value;
       });
-      osWindowInstance.addEventListener('windowStateChange', function (e) {
+      osWindowInstance.addEventListener('windowStateChange', (e) => {
         windowStateControl.selectedIndex = Array.prototype.findIndex.call(
           windowStateControl.options,
-          (option) => option.value === e.detail.newWindowState
+          (option) => option.value === e.detail.newWindowState,
         );
-        logEvent('windowStateChange', ...arguments);
+        logEvent('windowStateChange', e);
       });
 
       windowTitleControl.value = osWindowInstance.windowTitle;
-      windowTitleControl.addEventListener('input', function () {
+      windowTitleControl.addEventListener('input', () => {
         osWindowInstance.windowTitle = windowTitleControl.value;
       });
-      osWindowInstance.addEventListener('windowTitleChange', function (e) {
+      osWindowInstance.addEventListener('windowTitleChange', (e) => {
         windowTitleControl.value = e.detail.newWindowTitle;
-        logEvent('windowTitleChange', ...arguments);
-      })
+        logEvent('windowTitleChange', e);
+      });
 
-      document.querySelector('#oswrapp-html').innerText = prettier.format(
-          osWindowInstance.outerHTML,
-          {
-              parser: 'html',
-              plugins: prettierPlugins,
-          }
-      );
-      const observer = new MutationObserver((mutationsList, observer) => {
-          document.querySelector('#oswrapp-html').innerText = prettier.format(
-              osWindowInstance.outerHTML,
-              {
-                  parser: 'html',
-                  plugins: prettierPlugins,
-              }
-          );
+      const htmlPreview = document.querySelector('#oswrapp-html');
+      const updateHtmlPreview = () => {
+        htmlPreview.innerText = osWindowInstance.outerHTML;
+      };
+      updateHtmlPreview();
+
+      const observer = new MutationObserver(() => {
+        updateHtmlPreview();
       });
 
       observer.observe(osWindowInstance, {
-          childList: true,
-          attributes: true,
-          subtree: true,
+        childList: true,
+        attributes: true,
+        subtree: true,
       });
     </script>
   </body>

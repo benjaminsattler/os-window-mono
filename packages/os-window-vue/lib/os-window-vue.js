@@ -1,3 +1,5 @@
+import { h } from 'vue';
+
 const OsWindowVue = {
   name: 'OsWindowVue',
   props: {
@@ -26,28 +28,32 @@ const OsWindowVue = {
       default: 'maximized',
     },
   },
-  render(h) {
+  emits: [
+    'window-title-change',
+    'window-state-change',
+    'hover-change',
+    'interactive-change',
+    'theme-change',
+    'os-theme-change',
+  ],
+  render() {
     return h(
       'os-window',
       {
-        attrs: {
-          'window-title': this.$props.windowTitle,
-          'window-state': this.$props.windowState,
-          hover: this.$props.hover ? 'hover' : false,
-          interactive: this.$props.interactive ? 'interactive' : false,
-          theme: this.$props.theme,
-          'os-theme': this.$props.osTheme,
-        },
-        on: {
-          windowTitleChange: ($event) => this.$emit('window-title-change', $event.detail),
-          windowStateChange: ($event) => this.$emit('window-state-change', $event.detail),
-          hoverChange: ($event) => this.$emit('hover-change', $event.detail),
-          interactiveChange: ($event) => this.$emit('interactive-change', $event.detail),
-          themeChange: ($event) => this.$emit('theme-change', $event.detail),
-          osThemeChange: ($event) => this.$emit('os-theme-change', $event.detail),
-        },
+        'window-title': this.windowTitle,
+        'window-state': this.windowState,
+        hover: this.hover ? 'hover' : null,
+        interactive: this.interactive ? 'interactive' : null,
+        theme: this.theme,
+        'os-theme': this.osTheme,
+        'on:windowTitleChange': ($event) => this.$emit('window-title-change', $event.detail),
+        'on:windowStateChange': ($event) => this.$emit('window-state-change', $event.detail),
+        'on:hoverChange': ($event) => this.$emit('hover-change', $event.detail),
+        'on:interactiveChange': ($event) => this.$emit('interactive-change', $event.detail),
+        'on:themeChange': ($event) => this.$emit('theme-change', $event.detail),
+        'on:osThemeChange': ($event) => this.$emit('os-theme-change', $event.detail),
       },
-      this.$slots.default,
+      this.$slots.default?.(),
     );
   },
 };

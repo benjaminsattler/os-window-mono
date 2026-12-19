@@ -1,37 +1,38 @@
-const { OsWindowVue } = window;
-const { mount } = VueTestUtils;
+import { nextTick } from 'vue';
+import { mount } from '@vue/test-utils';
+import OsWindowVue from '../main.js';
 
 describe('events', () => {
   let sut;
   afterEach(() => {
-    sut.destroy();
+    if (sut) {
+      sut.unmount();
+      sut = null;
+    }
   });
 
   describe('hover-change', () => {
     it('fires when os-window hover changes', () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
       osWindowInstance.hover = true;
       chai.expect(sut.emitted()).to.have.property('hover-change');
     });
 
     it('fires when hover data changes', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ hover: true });
-      await Vue.nextTick();
+      await sut.setProps({ hover: true });
       chai.expect(sut.emitted()).to.have.property('hover-change');
     });
 
     it('has correct event details', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ hover: true });
-      await Vue.nextTick();
-      sut.setProps({ hover: false });
-      await Vue.nextTick();
+      await sut.setProps({ hover: true });
+      await sut.setProps({ hover: false });
       const actualEvent = sut.emitted('hover-change').pop().pop();
       chai.expect(actualEvent).to.have.property('oldValue');
       chai.expect(actualEvent).to.have.property('newValue');
@@ -42,29 +43,26 @@ describe('events', () => {
 
   describe('interactive-change', () => {
     it('fires when os-window interactive changes', () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
       osWindowInstance.interactive = true;
       chai.expect(sut.emitted()).to.have.property('interactive-change');
     });
 
     it('fires when interactive data changes', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ interactive: true });
-      await Vue.nextTick();
+      await sut.setProps({ interactive: true });
       chai.expect(sut.emitted()).to.have.property('interactive-change');
     });
 
     it('has correct event details', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ interactive: true });
-      await Vue.nextTick();
-      sut.setProps({ interactive: false });
-      await Vue.nextTick();
+      await sut.setProps({ interactive: true });
+      await sut.setProps({ interactive: false });
       const actualEvent = sut.emitted('interactive-change').pop().pop();
       chai.expect(actualEvent).to.have.property('oldValue');
       chai.expect(actualEvent).to.have.property('newValue');
@@ -75,29 +73,26 @@ describe('events', () => {
 
   describe('theme-change', () => {
     it('fires when os-window theme changes', () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
       osWindowInstance.theme = 'dark';
       chai.expect(sut.emitted()).to.have.property('theme-change');
     });
 
     it('fires when theme data changes', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ theme: 'dark' });
-      await Vue.nextTick();
+      await sut.setProps({ theme: 'dark' });
       chai.expect(sut.emitted()).to.have.property('theme-change');
     });
 
     it('has correct event details', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ theme: 'dark' });
-      await Vue.nextTick();
-      sut.setProps({ theme: 'light' });
-      await Vue.nextTick();
+      await sut.setProps({ theme: 'dark' });
+      await sut.setProps({ theme: 'light' });
       const actualEvent = sut.emitted('theme-change').pop().pop();
       chai.expect(actualEvent).to.have.property('oldTheme');
       chai.expect(actualEvent).to.have.property('newTheme');
@@ -109,38 +104,36 @@ describe('events', () => {
   const { supportedOsThemes } = customElements.get('os-window');
   if (supportedOsThemes.length > 1) {
     describe('os-theme-change', () => {
-      supportedOsThemes.forEach(async (osTheme) => {
-        it('fires when os-window osTheme changes', async () => {
+      supportedOsThemes.forEach((osTheme) => {
+        it(`fires when os-window osTheme changes to ${osTheme}`, async () => {
           sut = mount(OsWindowVue, {
-            propsData: {
+            props: {
               osTheme: customElements.get('os-window').supportedOsThemes.find((s) => s !== osTheme),
             },
           });
-          const osWindowInstance = sut.get('os-window').element;
+          const osWindowInstance = sut.element;
           osWindowInstance.osTheme = osTheme;
-          await Vue.nextTick();
+          await nextTick();
           chai.expect(sut.emitted()['os-theme-change'].length).to.equal(1);
         });
       });
 
-      supportedOsThemes.forEach(async (osTheme) => {
+      supportedOsThemes.forEach((osTheme) => {
         it(`fires when osTheme data changes to ${osTheme}`, async () => {
           sut = mount(OsWindowVue, {
-            propsData: {
+            props: {
               osTheme: customElements.get('os-window').supportedOsThemes.find((s) => s !== osTheme),
             },
           });
-          sut.setProps({ osTheme });
-          await Vue.nextTick();
+          await sut.setProps({ osTheme });
           chai.expect(sut.emitted()['os-theme-change'].length).to.equal(1);
         });
       });
 
       it('has correct event details', async () => {
-        sut = mount(OsWindowVue, {});
+        sut = mount(OsWindowVue);
 
-        sut.setProps({ osTheme: 'win-xp' });
-        await Vue.nextTick();
+        await sut.setProps({ osTheme: 'win-xp' });
         const actualEvent = sut.emitted('os-theme-change').pop().pop();
         chai.expect(actualEvent).to.have.property('oldOsTheme');
         chai.expect(actualEvent).to.have.property('newOsTheme');
@@ -152,29 +145,26 @@ describe('events', () => {
 
   describe('window-state', () => {
     it('fires when os-window windowState changes', () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
       osWindowInstance.windowState = 'minimized';
       chai.expect(sut.emitted()).to.have.property('window-state-change');
     });
 
     it('fires when os-window windowState data changes', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ windowState: 'minimized' });
-      await Vue.nextTick();
+      await sut.setProps({ windowState: 'minimized' });
       chai.expect(sut.emitted()).to.have.property('window-state-change');
     });
 
     it('has correct event details', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ windowState: 'maximized' });
-      await Vue.nextTick();
-      sut.setProps({ windowState: 'minimized' });
-      await Vue.nextTick();
+      await sut.setProps({ windowState: 'maximized' });
+      await sut.setProps({ windowState: 'minimized' });
       const actualEvent = sut.emitted('window-state-change').pop().pop();
       chai.expect(actualEvent).to.have.property('oldWindowState');
       chai.expect(actualEvent).to.have.property('newWindowState');
@@ -185,32 +175,29 @@ describe('events', () => {
 
   describe('window-title', () => {
     it('fires when os-window windowTitle changes', () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
       osWindowInstance.windowTitle = 'new window title';
       chai.expect(sut.emitted()).to.have.property('window-title-change');
     });
 
     it('fires when os-window windowTitle data changes', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
-      sut.setProps({ windowTitle: 'new window title' });
-      await Vue.nextTick();
+      await sut.setProps({ windowTitle: 'new window title' });
       chai.expect(sut.emitted()).to.have.property('window-title-change');
     });
 
     it('has correct event details', async () => {
-      sut = mount(OsWindowVue, {});
+      sut = mount(OsWindowVue);
 
       const oldWindowTitle = 'old window title';
       const newWindowTitle = 'new window title';
 
-      sut.setProps({ windowTitle: oldWindowTitle });
-      await Vue.nextTick();
-      sut.setProps({ windowTitle: newWindowTitle });
-      await Vue.nextTick();
+      await sut.setProps({ windowTitle: oldWindowTitle });
+      await sut.setProps({ windowTitle: newWindowTitle });
       const actualEvent = sut.emitted('window-title-change').pop().pop();
       chai.expect(actualEvent).to.have.property('oldWindowTitle');
       chai.expect(actualEvent).to.have.property('newWindowTitle');

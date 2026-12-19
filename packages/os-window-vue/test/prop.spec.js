@@ -1,19 +1,22 @@
-const { OsWindowVue } = window;
-const { mount } = VueTestUtils;
+import { mount } from '@vue/test-utils';
+import OsWindowVue from '../main.js';
 
 describe('properties', () => {
   let sut;
   afterEach(() => {
-    sut.destroy();
+    if (sut) {
+      sut.unmount();
+      sut = null;
+    }
   });
+
   describe('windowTitle', () => {
     it('reflects change to os-window', async () => {
       const expectedPropValue = 'expected prop value';
       sut = mount(OsWindowVue);
-      const osWindowInstance = sut.get('os-window').element;
+      const osWindowInstance = sut.element;
 
-      sut.setProps({ windowTitle: expectedPropValue });
-      await Vue.nextTick();
+      await sut.setProps({ windowTitle: expectedPropValue });
 
       chai.expect(sut.vm.windowTitle).to.equal(expectedPropValue);
       chai.expect(osWindowInstance.windowTitle).to.equal(expectedPropValue);
@@ -26,10 +29,9 @@ describe('properties', () => {
     osWindow.supportedWindowStates.forEach((expectedPropValue) => {
       it(`reflects change to ${expectedPropValue} to os-window`, async () => {
         sut = mount(OsWindowVue);
-        const osWindowInstance = sut.get('os-window').element;
+        const osWindowInstance = sut.element;
 
-        sut.setProps({ windowState: expectedPropValue });
-        await Vue.nextTick();
+        await sut.setProps({ windowState: expectedPropValue });
 
         chai.expect(sut.vm.windowState).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.windowState).to.equal(expectedPropValue);
@@ -43,10 +45,9 @@ describe('properties', () => {
     osWindow.supportedThemes.forEach((expectedPropValue) => {
       it(`reflects change to ${expectedPropValue} to os-window`, async () => {
         sut = mount(OsWindowVue);
-        const osWindowInstance = sut.get('os-window').element;
+        const osWindowInstance = sut.element;
 
-        sut.setProps({ theme: expectedPropValue });
-        await Vue.nextTick();
+        await sut.setProps({ theme: expectedPropValue });
 
         chai.expect(sut.vm.theme).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.theme).to.equal(expectedPropValue);
@@ -60,10 +61,9 @@ describe('properties', () => {
     osWindow.supportedOsThemes.forEach((expectedPropValue) => {
       it(`reflects change to ${expectedPropValue} to os-window`, async () => {
         sut = mount(OsWindowVue);
-        const osWindowInstance = sut.get('os-window').element;
+        const osWindowInstance = sut.element;
 
-        sut.setProps({ osTheme: expectedPropValue });
-        await Vue.nextTick();
+        await sut.setProps({ osTheme: expectedPropValue });
 
         chai.expect(sut.vm.osTheme).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.osTheme).to.equal(expectedPropValue);
@@ -76,10 +76,9 @@ describe('properties', () => {
     [true, false].forEach((expectedPropValue) => {
       it(`reflects change to ${expectedPropValue} to os-window`, async () => {
         sut = mount(OsWindowVue);
-        const osWindowInstance = sut.get('os-window').element;
+        const osWindowInstance = sut.element;
 
-        sut.setProps({ hover: expectedPropValue });
-        await Vue.nextTick();
+        await sut.setProps({ hover: expectedPropValue });
 
         chai.expect(sut.vm.hover).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.hover).to.equal(expectedPropValue);
@@ -92,10 +91,9 @@ describe('properties', () => {
     [true, false].forEach((expectedPropValue) => {
       it(`reflects change to ${expectedPropValue} to os-window`, async () => {
         sut = mount(OsWindowVue);
-        const osWindowInstance = sut.get('os-window').element;
+        const osWindowInstance = sut.element;
 
-        sut.setProps({ interactive: expectedPropValue });
-        await Vue.nextTick();
+        await sut.setProps({ interactive: expectedPropValue });
 
         chai.expect(sut.vm.interactive).to.equal(expectedPropValue);
         chai.expect(osWindowInstance.interactive).to.equal(expectedPropValue);

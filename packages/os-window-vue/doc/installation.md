@@ -4,33 +4,49 @@ Choose any of the following methods to get started. You also need to install the
 
 ### Install via node package manager
 
-Run the following command in your command line to add both os-window and os-window-vue to your project
+Run the following command in your command line to add both os-window and os-window-vue to your project:
 ```shell
-# for NPM
-> npm install --save os-window os-window-vue
+# for pnpm
+> pnpm add os-window os-window-vue
 
-# for YARN
+# for npm
+> npm install os-window os-window-vue
+
+# for Yarn
 > yarn add os-window os-window-vue
 ```
 
-#### Including the base library
+#### Including the base library and registering the plugin
 
-In your application entrypoint you need to include the library `os-window`. Afterwards you can use the vue component in your application.
+In your application entrypoint you need to include the library `os-window`. You can register `os-window-vue` globally via Vue 3's `app.use(...)` plugin API or import it locally in your components:
 
 ```javascript
+import { createApp } from 'vue';
 import 'os-window';
+import OsWindowVue from 'os-window-vue';
+import App from './App.vue';
+
+const app = createApp(App);
+app.use(OsWindowVue);
+app.mount('#app');
 ```
 
 ### Inclusion in the Browser
 
-You can also directly include the JavaScript module in the browser with the `browser.js` entrypoint:
+You can also directly include the JavaScript module in the browser using an import map and the `browser.js` entrypoint:
 
 ```html
 <!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
-    <script type="module" src="node_modules/vue/dist/vue.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "./node_modules/vue/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
     <script type="module" src="node_modules/os-window/main.js"></script>
     <script type="module" src="node_modules/os-window-vue/browser.js"></script>
   </head>
@@ -43,12 +59,11 @@ You can also directly include the JavaScript module in the browser with the `bro
       </os-window-vue>
     </div>
     <script type="module">
-      new Vue({
-        components: {
-          osWindowVue: window.OsWindowVue,
-        },
-        el: '#app',
-      });
+      import { createApp } from 'vue';
+
+      const app = createApp({});
+      app.use(window.OsWindowVue);
+      app.mount('#app');
     </script>
   </body>
 </html>
@@ -56,8 +71,7 @@ You can also directly include the JavaScript module in the browser with the `bro
 
 ## Basic Usage
 
-This example creates a non-interactive window with light macos theme
-
+This example creates a non-interactive window with light macos theme:
 
 ```html
 <template>
@@ -78,13 +92,22 @@ This example creates a non-interactive window with light macos theme
   };
 </script>
 ```
+
 ### Use the CDN
-This project is also published to the CDN unpkg, which enables you to skip any local module installation when including this module in your webpage. Don't forget to also include `os-window`, which is also provided by unpkg:
+This project is also published to the CDN unpkg, which enables you to skip any local module installation when including this module in your webpage. Don't forget to also include `os-window` and map `vue` via an import map:
 
 ```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+    }
+  }
+</script>
+
 <!-- Include specific version (recommended) -->
-<script type="module" src="https://unpkg.com/os-window@0.3.1"></script>
-<script type="module" src="https://unpkg.com/os-window-vue@0.1.6/browser.js"></script>
+<script type="module" src="https://unpkg.com/os-window@0.4.1"></script>
+<script type="module" src="https://unpkg.com/os-window-vue@0.4.1/browser.js"></script>
 
 <!-- Include latest version (not recommended) -->
 <script type="module" src="https://unpkg.com/os-window"></script>

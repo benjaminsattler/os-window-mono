@@ -1,10 +1,25 @@
 # API
 
-This Vue component integrates the [os-window] web component. In this document you'll find how to talk to os-window through Vue.
+This Vue 3 component integrates the [os-window] web component. In this document you'll find how to talk to os-window through Vue.
+
+## Plugin Registration
+
+You can register `os-window-vue` globally on your Vue 3 app instance using `app.use(...)`:
+
+```javascript
+import { createApp } from 'vue';
+import 'os-window';
+import OsWindowVue from 'os-window-vue';
+import App from './App.vue';
+
+const app = createApp(App);
+app.use(OsWindowVue);
+app.mount('#app');
+```
 
 ## Properties of os-window-vue
 
-All properties of os-window directly translate to a set of properties to pass to os-window-vue as well as an event that allows you to react to changes in the properties of the underlying os-window component.
+All properties of os-window directly translate to a set of properties to pass to os-window-vue as well as an event that allows you to react to changes in the properties of the underlying os-window component. Any additional fallthrough attributes (such as `class`, `style`, or `id`) are forwarded directly to the underlying `<os-window>` element.
 
 ### Mouse hover
 
@@ -12,9 +27,9 @@ You can enable mouse hover support by setting the `hover` property to `true`, as
 
 ```vue
 <template>
-  <vue-os-window
+  <os-window-vue
       :hover="true"
-  ></vue-os-window>
+  ></os-window-vue>
 </template>
 
 <script>
@@ -26,15 +41,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `hover` property of the underlying `os-window` component, then you can listen to the `hover-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `hoverChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:hover-change="onHoverChange"
-  ></vue-os-window>
+  <os-window-vue
+      @hover-change="onHoverChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -48,9 +64,9 @@ export default {
     methods: {
         onHoverChange(e) {
             console.log(`old value was: ${e.oldValue} new value is: ${e.newValue}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 
@@ -60,9 +76,9 @@ You can enable interaction support by setting the `interactive` property to `tru
 
 ```vue
 <template>
-  <vue-os-window
+  <os-window-vue
       :interactive="true"
-  ></vue-os-window>
+  ></os-window-vue>
 </template>
 
 <script>
@@ -74,15 +90,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `interactive` property of the underlying `os-window` component, then you can listen to the `interactive-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `interactiveChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:interactive-change="onInteractiveChange"
-  ></vue-os-window>
+  <os-window-vue
+      @interactive-change="onInteractiveChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -96,9 +113,9 @@ export default {
     methods: {
         onInteractiveChange(e) {
             console.log(`old value was: ${e.oldValue} new value is: ${e.newValue}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 
@@ -108,9 +125,9 @@ You can change the window state by setting the `window-state` property to all va
 
 ```vue
 <template>
-  <vue-os-window
+  <os-window-vue
       :window-state="'maximized'"
-  ></vue-os-window>
+  ></os-window-vue>
 </template>
 
 <script>
@@ -122,15 +139,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `window-state` property of the underlying `os-window` component, then you can listen to the `window-state-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `windowStateChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:window-state-change="onWindowStateChange"
-  ></vue-os-window>
+  <os-window-vue
+      @window-state-change="onWindowStateChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -144,9 +162,9 @@ export default {
     methods: {
         onWindowStateChange(e) {
             console.log(`old window state was: ${e.oldWindowState} new window state is: ${e.newWindowState}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 
@@ -156,9 +174,9 @@ You can change the window title by setting the `window-title` property, as shown
 
 ```vue
 <template>
-  <vue-os-window
-      :window-title="'My title title'"
-  ></vue-os-window>
+  <os-window-vue
+      :window-title="'My window title'"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -170,15 +188,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `window-title` property of the underlying `os-window` component, then you can listen to the `window-title-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `windowTitleChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:window-title-change="onWindowTitleChange"
-  ></vue-os-window>
+  <os-window-vue
+      @window-title-change="onWindowTitleChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -192,9 +211,9 @@ export default {
     methods: {
         onWindowTitleChange(e) {
             console.log(`old window title was: ${e.oldWindowTitle} new window title is: ${e.newWindowTitle}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 
@@ -204,9 +223,9 @@ You can change the operating system theme of the window, as shown in the code ex
 
 ```vue
 <template>
-  <vue-os-window
+  <os-window-vue
       :os-theme="'mac'"
-  ></vue-os-window>
+  ></os-window-vue>
 </template>
 
 <script>
@@ -218,15 +237,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `os-theme` property of the underlying `os-window` component, then you can listen to the `os-theme-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `osThemeChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:os-theme-change="onOsThemeChange"
-  ></vue-os-window>
+  <os-window-vue
+      @os-theme-change="onOsThemeChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -240,9 +260,9 @@ export default {
     methods: {
         onOsThemeChange(e) {
             console.log(`old os theme was: ${e.oldOsTheme} new os theme is: ${e.newOsTheme}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 
@@ -252,9 +272,9 @@ You can change the theme of the window, as shown in the code example below:
 
 ```vue
 <template>
-  <vue-os-window
+  <os-window-vue
       :theme="'dark'"
-  ></vue-os-window>
+  ></os-window-vue>
 </template>
 
 <script>
@@ -266,15 +286,16 @@ export default {
         OsWindowVue,
     },
 };
+</script>
 ```
 
 If you want to listen to changes to the `theme` property of the underlying `os-window` component, then you can listen to the `theme-change` event, as shown in the code example below. The event listener function will receive the `e.detail`-object like it is documented in the `os-window` documentation for the `themeChange` event.
 
 ```vue
 <template>
-  <vue-os-window
-      v-on:theme-change="onThemeChange"
-  ></vue-os-window>
+  <os-window-vue
+      @theme-change="onThemeChange"
+  ></os-window-vue>
 </template>
 
 <script>
@@ -288,9 +309,9 @@ export default {
     methods: {
         onThemeChange(e) {
             console.log(`old theme was: ${e.oldTheme} new theme is: ${e.newTheme}`);
-        }
-    }
-}
+        },
+    },
+};
 </script>
 ```
 

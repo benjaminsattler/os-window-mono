@@ -5,38 +5,51 @@
     <title>Vue Tests</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/hoist/node_modules/mocha/mocha.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "/hoist/node_modules/vue/dist/vue.esm-browser.js",
+          "@vue/test-utils": "/hoist/node_modules/@vue/test-utils/dist/vue-test-utils.esm-browser.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="mocha"></div>
 
     <script src="/hoist/node_modules/mocha/mocha.js"></script>
-    <script src="/hoist/node_modules/chai/chai.js"></script>
-    <script type="module" src="/hoist/node_modules/vue/dist/vue.js"></script>
-    <script type="module" src="/hoist/node_modules/vue-template-compiler/browser.js"></script>
-    <script type="module" src="/hoist/node_modules/@vue/test-utils/dist/vue-test-utils.umd.js"></script>
-    <script type="module" src="/hoist/node_modules/os-window/main.js"></script>
 
     <script class="mocha-init">
       mocha.setup({
         ui: 'bdd',
         checkLeaks: true,
+        globals: ['__VUE__', '__VUE_DEVTOOLS_HOOK_REPLAY__'],
         reporter: 'spec',
       });
     </script>
+
+    <script type="module">
+      import * as chai from '/hoist/node_modules/chai/index.js';
+
+      window.chai = chai;
+    </script>
+
+    <script type="module" src="/hoist/node_modules/os-window/main.js"></script>
+
     <!-- Start SUT -->
     <script type="module" src="../browser.js"></script>
     <!-- End SUT -->
 
     <!-- START Test files -->
-    <script type="module" src="initialization.spec.js"></script>
-    <script type="module" src="prop.spec.js"></script>
-    <script type="module" src="event.spec.js"></script>
+    <script type="module" src="./initialization.spec.js"></script>
+    <script type="module" src="./prop.spec.js"></script>
+    <script type="module" src="./event.spec.js"></script>
     <!-- END Test files -->
 
     <script type="module" class="mocha-exec">
       mocha.run((failures) => {
         if ('mochaFinished' in window) {
-          mochaFinished(failures);
+          window.mochaFinished(failures);
         }
       });
     </script>
