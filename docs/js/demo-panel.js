@@ -11,6 +11,27 @@ export function initDemoPanel() {
     return;
   }
 
+  const syncWindowFromControls = () => {
+    if (themeSwitch) {
+      demoWindow.theme = themeSwitch.checked ? 'dark' : 'light';
+    }
+    if (windowStateSwitch) {
+      demoWindow.windowState = windowStateSwitch.checked ? 'minimized' : 'maximized';
+    }
+    if (interactiveSwitch) {
+      demoWindow.interactive = interactiveSwitch.checked;
+    }
+    if (hoverSwitch) {
+      demoWindow.hover = hoverSwitch.checked;
+    }
+    if (osThemeSelect) {
+      demoWindow.osTheme = osThemeSelect.value;
+    }
+    if (windowTitleInput) {
+      demoWindow.windowTitle = windowTitleInput.value;
+    }
+  };
+
   if (themeSwitch) {
     themeSwitch.addEventListener('change', () => {
       demoWindow.theme = themeSwitch.checked ? 'dark' : 'light';
@@ -53,4 +74,15 @@ export function initDemoPanel() {
       windowStateSwitch.checked = newWindowState === 'minimized';
     }
   });
+
+  const runSync = () => {
+    if (customElements.get('os-window')) {
+      syncWindowFromControls();
+    } else {
+      customElements.whenDefined('os-window').then(syncWindowFromControls);
+    }
+  };
+
+  runSync();
+  window.addEventListener('pageshow', runSync);
 }

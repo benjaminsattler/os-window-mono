@@ -1,3 +1,5 @@
+import { syncBodyScrollLock } from './scroll-lock.js';
+
 const TOP_NAV_TRACK_CONFIG = JSON.stringify({
   mouseover: ['interaction', 'top-nav-interaction'],
   mouseout: ['interaction', 'top-nav-interaction'],
@@ -16,6 +18,7 @@ const SCROLLED_NAV_TRACK_CONFIG = JSON.stringify({
 
 export function initNavigation() {
   const header = document.getElementById('site-header');
+  const brandLink = header ? header.querySelector('.brand-title') : null;
   const toggleBtn = document.getElementById('nav-drawer-toggle');
   const closeBtn = document.getElementById('nav-drawer-close');
   const drawer = document.getElementById('mobile-drawer');
@@ -42,19 +45,38 @@ export function initNavigation() {
   window.addEventListener('scroll', updateScrollState, { passive: true });
   updateScrollState();
 
-  if (!toggleBtn || !drawer || !backdrop) {
-    return;
-  }
-
   const setDrawerOpen = (open) => {
+    if (!toggleBtn || !drawer || !backdrop) {
+      return;
+    }
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', String(!open));
     drawer.inert = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
     backdrop.hidden = !open;
+    syncBodyScrollLock();
   };
 
+  if (brandLink) {
+    brandLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (drawer && drawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+      }
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      if (window.location.hash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+    });
+  }
+
+  if (!toggleBtn || !drawer || !backdrop) {
+    return;
+  }
+
   drawer.inert = !drawer.classList.contains('is-open');
+  syncBodyScrollLock();
 
   toggleBtn.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -78,4 +100,14 @@ export function initNavigation() {
       setDrawerOpen(false);
     }
   });
+
+  const desktopMediaQuery = window.matchMedia('(min-width: 961px)');
+  const onViewportChange = (event) => {
+    if (event.matches && drawer.classList.contains('is-open')) {
+      setDrawerOpen(false);
+    }
+  };
+  if (typeof desktopMediaQuery.addEventListener === 'function') {
+    desktopMediaQuery.addEventListener('change', onViewportChange);
+  }
 }
