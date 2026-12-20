@@ -1,4 +1,3 @@
-/* eslint-disable import/extensions */
 import * as lib from './lib/index.js';
 
 const {
